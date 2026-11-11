@@ -1,6 +1,16 @@
 import pygame
 
 
+# Plan for symbol drawing system:
+# 1) Start with a keyboard drawing system
+#       - Create a class for the symbol
+#       - Use an update_surface function to draw different symbols onto the 
+#         symbol surface when supplied with the associated symbol name
+#       - Use event loop to detect keyboard input and supply the correct 
+#         symbol name to update_surface
+# 2) Expand drawing system to use UI if there's time
+
+
 def toggle_to_fullscreen(device_size, flag):
     pygame.display.set_mode(device_size, flag)
     pygame.display.toggle_fullscreen()
@@ -14,7 +24,6 @@ def minimize_window(window_resolution, flag):
 def main():
     pygame.init()
     pygame.display.set_caption("Crochet Pattern Maker")
-    dt = 0
     clock = pygame.time.Clock()
 
     # referenced https://github.com/pygame-community/pygame-ce/issues/1221 to 
@@ -45,10 +54,11 @@ def main():
                         f_count = 0
                     else:
                         toggle_to_fullscreen(device_size, flag)
-                        f_count += 1            
-        screen.fill('Black')
+                        f_count += 1  
+        bg_grey = pygame.Color((200, 200, 200))          
+        screen.fill(bg_grey)
         pygame.display.flip()
-        dt = clock.tick(12)
+        clock.tick(60)
     pygame.quit()
 
 
