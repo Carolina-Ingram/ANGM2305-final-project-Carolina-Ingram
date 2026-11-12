@@ -13,9 +13,10 @@ import pygame
 
 class Symbol():
 
-    def __init__(self, screen_width, screen_height, size=50):
+    def __init__(self, screen_width, screen_height, is_dead, size=50):
         self.size = size
         self.pos = (screen_width-self.size, screen_height-self.size)
+        self.death = is_dead
         self.color = pygame.Color(0, 0, 0)
         self.surface = self.update_surface()
 
@@ -25,7 +26,10 @@ class Symbol():
         return surf
 
     def draw(self, surface):
-        surface.blit(self.surface, self.pos)
+        if self.death == True:
+            return
+        else:
+            surface.blit(self.surface, self.pos)
 
 
 def toggle_to_fullscreen(device_size, flag):
@@ -52,7 +56,8 @@ def main():
     window_resolution = (device_width//2, device_height//2)
     flag = pygame.SCALED
     screen = pygame.display.set_mode(window_resolution, flag)
-    symbol = Symbol(screen_width=screen.width, screen_height=screen.height)
+    symbol = Symbol(screen_width=screen.width, screen_height=screen.height, 
+                    is_dead=False)
 
     running = True
     f_count = 0
@@ -73,6 +78,9 @@ def main():
                     else:
                         toggle_to_fullscreen(device_size, flag)
                         f_count += 1  
+                elif event.key == pygame.K_BACKSPACE:
+                    symbol = Symbol(screen_width=screen.width, 
+                                    screen_height=screen.height, is_dead=True)
         bg_grey = pygame.Color((200, 200, 200))          
         screen.fill(bg_grey)
         symbol.draw(screen)
