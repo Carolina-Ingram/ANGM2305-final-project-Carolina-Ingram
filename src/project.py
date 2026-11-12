@@ -11,6 +11,23 @@ import pygame
 # 2) Expand drawing system to use UI if there's time
 
 
+class Symbol():
+
+    def __init__(self, screen_width, screen_height, size=50):
+        self.size = size
+        self.pos = (screen_width-self.size, screen_height-self.size)
+        self.color = pygame.Color(0, 0, 0)
+        self.surface = self.update_surface()
+
+    def update_surface(self):
+        surf = pygame.Surface((self.size,self.size))
+        surf.fill(self.color)
+        return surf
+
+    def draw(self, surface):
+        surface.blit(self.surface, self.pos)
+
+
 def toggle_to_fullscreen(device_size, flag):
     pygame.display.set_mode(device_size, flag)
     pygame.display.toggle_fullscreen()
@@ -35,6 +52,7 @@ def main():
     window_resolution = (device_width//2, device_height//2)
     flag = pygame.SCALED
     screen = pygame.display.set_mode(window_resolution, flag)
+    symbol = Symbol(screen_width=screen.width, screen_height=screen.height)
 
     running = True
     f_count = 0
@@ -57,6 +75,7 @@ def main():
                         f_count += 1  
         bg_grey = pygame.Color((200, 200, 200))          
         screen.fill(bg_grey)
+        symbol.draw(screen)
         pygame.display.flip()
         clock.tick(60)
     pygame.quit()
