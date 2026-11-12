@@ -13,16 +13,21 @@ import pygame
 
 class Symbol():
 
-    def __init__(self, is_dead):
-        self.size = 50
+    def __init__(self, stitch, is_dead):
+        self.size = 30
+        self.stitch = stitch
         self.pos = ((1280-self.size)//2, (800-self.size)//2)
         self.death = is_dead
         self.color = pygame.Color(0, 0, 0)
-        self.surface = self.update_surface()
+        self.surface = self.update_surface(self.stitch)
 
-    def update_surface(self):
+    def update_surface(self, stitch):
         surf = pygame.Surface((self.size,self.size))
-        surf.fill(self.color)
+        surf.fill(pygame.Color(255, 255, 255))
+        if stitch == "chain":
+            pygame.draw.ellipse(surf, self.color, (0, self.size//4, 
+                                                   self.size, self.size//2), 4)
+        surf.set_colorkey((255, 255, 255), 0)
         return surf
 
     def draw(self, surface):
@@ -38,7 +43,7 @@ def main():
     clock = pygame.time.Clock()
     resolution = (1280, 800)
     screen = pygame.display.set_mode(resolution, flags=pygame.FULLSCREEN)
-    symbol = Symbol(is_dead=False)
+    symbol = Symbol(stitch="chain",is_dead=False)
 
     running = True
     while running:
