@@ -13,9 +13,9 @@ import pygame
 
 class Symbol():
 
-    def __init__(self, screen_width, screen_height, is_dead, size=50):
-        self.size = size
-        self.pos = ((screen_width-self.size)//2, (screen_height-self.size)//2)
+    def __init__(self, is_dead):
+        self.size = 50
+        self.pos = ((1280-self.size)//2, (800-self.size)//2)
         self.death = is_dead
         self.color = pygame.Color(0, 0, 0)
         self.surface = self.update_surface()
@@ -36,14 +36,9 @@ def main():
     pygame.init()
     pygame.display.set_caption("Crochet Pattern Maker")
     clock = pygame.time.Clock()
-
-    # referenced https://github.com/pygame-community/pygame-ce/issues/1221 to 
-    # access, store, and use device screen dimensions
-    get_device_size = pygame.display.Info()
-    resolution = (get_device_size.current_w, get_device_size.current_h)
+    resolution = (1280, 800)
     screen = pygame.display.set_mode(resolution, flags=pygame.FULLSCREEN)
-    symbol = Symbol(screen_width=screen.width, screen_height=screen.height, 
-                    is_dead=False)
+    symbol = Symbol(is_dead=False)
 
     running = True
     while running:
@@ -54,8 +49,7 @@ def main():
                 if event.key == pygame.K_ESCAPE:
                     running = False
                 elif event.key == pygame.K_BACKSPACE:
-                    symbol = Symbol(screen_width=screen.width, 
-                                    screen_height=screen.height, is_dead=True)
+                    symbol = Symbol(is_dead=True)
         bg_grey = pygame.Color((200, 200, 200))          
         screen.fill(bg_grey)
         symbol.draw(screen)
