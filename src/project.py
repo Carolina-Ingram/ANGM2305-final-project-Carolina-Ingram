@@ -9,6 +9,30 @@ import pygame
 #       - Use event loop to detect keyboard input and supply the correct 
 #         symbol name to update_surface
 # 2) Expand drawing system to use UI if there's time
+    
+
+class Button():
+
+    def __init__(self, is_pressed):
+        self.width = 60
+        self.height = 40
+        self.pos = (10, 10)
+        self.color = pygame.Color(255, 255, 255)
+        self.font = pygame.font.SysFont("Georgia", 20)
+        self.font_color = pygame.Color(0, 0, 0)
+        self.surface = self.update_surface()
+
+    def update_surface(self):
+        surf = pygame.Surface((self.width, self.height))
+        surf.fill(self.color)
+        pygame.draw.rect(surf, self.font_color, (0, 0, self.width, self.height), 2)
+        text = self.font.render("Ch", True, self.font_color)
+        text_w, text_h = self.font.size("Ch")
+        surf.blit(text, ((self.width-text_w)//2, (self.height-text_h)//2))
+        return surf
+
+    def draw(self, surface):
+        surface.blit(self.surface, self.pos)
 
 
 class Symbol():
@@ -166,20 +190,24 @@ def main():
     resolution = (1280, 800)
     screen = pygame.display.set_mode(resolution, flags=pygame.FULLSCREEN)
     symbol = Symbol(stitch="treble crochet decrease",is_dead=False)
+    button = Button(is_pressed=False)
 
     running = True
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
+            
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     running = False
                 elif event.key == pygame.K_BACKSPACE:
                     symbol = Symbol(is_dead=True)
+                
         bg_grey = pygame.Color((200, 200, 200))          
         screen.fill(bg_grey)
-        symbol.draw(screen)
+        #symbol.draw(screen)
+        button.draw(screen)
         pygame.display.flip()
         clock.tick(60)
     pygame.quit()
