@@ -14,7 +14,7 @@ import pygame
 class Symbol():
 
     def __init__(self, stitch, is_dead):
-        self.size = 30
+        self.size = 60
         self.stitch = stitch
         self.pos = ((1280-self.size)//2, (800-self.size)//2)
         self.death = is_dead
@@ -23,10 +23,132 @@ class Symbol():
 
     def update_surface(self, stitch):
         surf = pygame.Surface((self.size,self.size))
+        w = surf.width
+        h = surf.height
         surf.fill(pygame.Color(255, 255, 255))
         if stitch == "chain":
-            pygame.draw.ellipse(surf, self.color, (0, self.size//4, 
-                                                   self.size, self.size//2), 4)
+            pygame.draw.ellipse(surf, self.color, (w//3, h-(h//6), 
+                                                   w//3, h//6), 3)
+        elif stitch == "single crochet":
+            pygame.draw.line(surf, self.color, ((w//2)-((w//w)//w), h-(h//3)), 
+                             ((w//2)-((w//w)//w), h), 3)
+            pygame.draw.line(surf, self.color, (w//3, h-(h//6)-(h//h)), 
+                             (w-(w//3), h-(h//6)-(h//h)), 3)
+        elif stitch == "half double crochet":
+            pygame.draw.line(surf, self.color, ((w//2)-((w//w)//w), h//3), 
+                             ((w//2)-((w//w)//w), h), 3)
+            pygame.draw.line(surf, self.color, (w//3, h//3), 
+                             (w-(w//3), h//3), 3)
+        elif stitch == "double crochet":
+            pygame.draw.line(surf, self.color, ((w//2)-((w//w)//w), h//3), 
+                             ((w//2)-((w//w)//w), h), 3)
+            pygame.draw.line(surf, self.color, (w//3, h//3), 
+                             (w-(w//3), h//3), 3)
+            pygame.draw.line(surf, self.color, ((w//3)+(w//9), 
+                                                (h-(h//3)-(h//9))), 
+                             (w-(w//3)-(w//9), (h-(h//3))), 3)
+        elif stitch == "treble crochet":
+            pygame.draw.line(surf, self.color, ((w//2)-((w//w)//w), 
+                                                (h//9)+(h//9)), 
+                             ((w//2)-((w//w)//w), h), 3)
+            pygame.draw.line(surf, self.color, (w//3, (h//9)+(h//9)), 
+                             (w-(w//3), (h//9)+(h//9)), 3)
+            pygame.draw.line(surf, self.color, ((w//3)+(w//9), 
+                                                (h-(h//3)-(h//9)-(h//9))), 
+                             (w-(w//3)-(w//9), (h-(h//3)-(h/9))), 3)
+            pygame.draw.line(surf, self.color, ((w//3)+(w//9), 
+                                                (h-(h//3)-(h//9))), 
+                             (w-(w//3)-(w//9), (h-(h//3))), 3)
+        elif stitch == "single crochet increase":
+            pygame.draw.line(surf, self.color, (w//3, h-(h//3)), (w//2, h), 3)
+            pygame.draw.line(surf, self.color, (w-(w//3), h-(h//3)), 
+                             (w//2, h), 3)
+        elif stitch == "half double crochet increase":
+            pygame.draw.line(surf, self.color, ((w//9)+(w//9), h//3), 
+                             (w//2, h), 3)
+            pygame.draw.line(surf, self.color, (w-(w//9)-(w//9), h//3), 
+                             (w//2, h), 3)
+            pygame.draw.line(surf, self.color, (w//18, h//3), 
+                             ((w//3)+(w//18), h//3), 3)
+            pygame.draw.line(surf, self.color, (w-(w//18), h//3), 
+                             (w-(w//3)-(w//18), h//3), 3)
+        elif stitch == "double crochet increase":
+            pygame.draw.line(surf, self.color, ((w//9)+(w//9), h//3), 
+                             (w//2, h), 3)
+            pygame.draw.line(surf, self.color, (w-(w//9)-(w//9), h//3), 
+                             (w//2, h), 3)
+            pygame.draw.line(surf, self.color, (w//18, h//3), 
+                             ((w//3)+(w//18), h//3), 3)
+            pygame.draw.line(surf, self.color, (w-(w//18), h//3), 
+                             (w-(w//3)-(w//18), h//3), 3)
+            pygame.draw.line(surf, self.color, ((w//9)+(w//9), 
+                                                h-(h//3)-(h//9)), 
+                                                ((w//3)+(w//9), h-(h//3)), 3)
+            pygame.draw.line(surf, self.color, (w-(w//3)-(w//9), 
+                                                h-(h//3)-(h//9)), 
+                                                (w-(w//9)-(w//9), h-(h//3)), 3)
+        elif stitch == "treble crochet increase":
+            pygame.draw.line(surf, self.color, ((w//9)+(w//9), (h//9)+(h//9)), 
+                             (w//2, h),3)
+            pygame.draw.line(surf, self.color, (w-(w//9)-(w//9), 
+                                                (h//9)+(h//9)), (w//2, h),3)
+            pygame.draw.line(surf, self.color, ((w//18), (h//9)+(h//9)), 
+                             ((w//3)+(w//18), (h//9)+(h//9)), 3)
+            pygame.draw.line(surf, self.color, (w-(w//3)-(w//18), 
+                                                (h//9)+(h//9)), 
+                                                (w-(w//18), (h//9)+(h//9)), 3)
+            pygame.draw.line(surf, self.color, ((w//9)+(w//9), 
+                                                h-(h//3)-(h//9)), 
+                                                ((w//3)+(w//9), h-(h//3)), 3)
+            pygame.draw.line(surf, self.color, (w-(w//3)-(w//9), 
+                                                h-(h//3)-(h//9)), 
+                                                (w-(w//9)-(w//9), h-(h//3)), 3)
+            pygame.draw.line(surf, self.color, ((w//9)+(w//9), (h//3)+(h//9)), 
+                             ((w//3)+(w//9), h-(h//3)-(h//9)), 3)
+            pygame.draw.line(surf, self.color, (w-(w//3)-(w//9), (h//3)+(h//9))
+                             , (w-(w//9)-(w//9), h-(h//3)-(h//9)), 3)
+        elif stitch == "single crochet decrease":
+            pygame.draw.line(surf, self.color, (w//2, h-(h//3)), (w//3, h), 3)
+            pygame.draw.line(surf, self.color, (w//2, h-(h//3)), 
+                             (w-(w//3), h), 3)
+        elif stitch == "half double crochet decrease":
+            pygame.draw.line(surf, self.color, (w//2, h//3), 
+                             ((w//9)+(w//9), h), 3)
+            pygame.draw.line(surf, self.color, (w//2, h//3), 
+                             (w-(w//9)-(w//9), h), 3)
+            pygame.draw.line(surf, self.color, (w//3, h//3), 
+                             (w-(w//3), h//3), 3)
+        elif stitch == "double crochet decrease":
+            pygame.draw.line(surf, self.color, (w//2, h//3), 
+                             ((w//9)+(w//9), h), 3)
+            pygame.draw.line(surf, self.color, (w//2, h//3), 
+                             (w-(w//9)-(w//9), h), 3)
+            pygame.draw.line(surf, self.color, (w//3, h//3), 
+                             (w-(w//3), h//3), 3)
+            pygame.draw.line(surf, self.color, ((w//9)+(w//9)+(w//18), 
+                                                h-(h//3)-(h//9)), 
+                                                ((w//3)+(w//9)+(w//18), 
+                                                 h-(h//3)), 3)
+            pygame.draw.line(surf, self.color, ((w//3)+(w//9)+(w//18), 
+                                                h-(h//3)-(h//9)), 
+                                                (w-(w//9)-(w//9)-(w//18), 
+                                                 h-(h//3)), 3)
+        elif stitch == "treble crochet decrease":
+            pygame.draw.line(surf, self.color, (w//2, (h//9)+(h//9)), 
+                             ((w//9)+(w//9), h), 3)
+            pygame.draw.line(surf, self.color, (w//2, (h//9)+(h//9)), 
+                             (w-(w//9)-(w//9), h), 3)
+            pygame.draw.line(surf, self.color, (w//3, (h//9)+(h//9)), 
+                             (w-(w//3), (h//9)+(h//9)), 3)
+            pygame.draw.line(surf, self.color, ((w//3)-(w//18), 
+                                                h-(h//3)-(h//9)), 
+                                                (w//2, h-(h//3)), 3)
+            pygame.draw.line(surf, self.color, ((w//3)-(w//18), 
+                                                (h//3)+(h//9)), 
+                                                (w-(w//3)+(w//18), 
+                                                 h-(h//3)), 3)
+            pygame.draw.line(surf, self.color, (w//2, (h//3)+(h//9)), 
+                             (w-(w//3)+(w//18), h-(h//3)-(h//9)), 3)
         surf.set_colorkey((255, 255, 255), 0)
         return surf
 
@@ -43,7 +165,7 @@ def main():
     clock = pygame.time.Clock()
     resolution = (1280, 800)
     screen = pygame.display.set_mode(resolution, flags=pygame.FULLSCREEN)
-    symbol = Symbol(stitch="chain",is_dead=False)
+    symbol = Symbol(stitch="treble crochet decrease",is_dead=False)
 
     running = True
     while running:
