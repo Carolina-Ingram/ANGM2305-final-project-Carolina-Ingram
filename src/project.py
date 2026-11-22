@@ -1,4 +1,5 @@
 import pygame
+import sys
 
 
 # Plan for symbol drawing system:
@@ -9,7 +10,7 @@ import pygame
 #       - Use event loop to detect keyboard input and supply the correct 
 #         symbol name to update_surface
 # 2) Expand drawing system to use UI if there's time
-    
+
 
 class ChButton():
 
@@ -362,20 +363,20 @@ class Symbol():
         w = surf.width
         h = surf.height
         surf.fill(pygame.Color(255, 255, 255))
-        if stitch == "chain":
+        if stitch == "Ch":
             pygame.draw.ellipse(surf, self.color, (w//3, h-(h//6), 
                                                    w//3, h//6), 3)
-        elif stitch == "single crochet":
+        elif stitch == "Sc":
             pygame.draw.line(surf, self.color, ((w//2)-((w//w)//w), h-(h//3)), 
                              ((w//2)-((w//w)//w), h), 3)
             pygame.draw.line(surf, self.color, (w//3, h-(h//6)-(h//h)), 
                              (w-(w//3), h-(h//6)-(h//h)), 3)
-        elif stitch == "half double crochet":
+        elif stitch == "Hdc":
             pygame.draw.line(surf, self.color, ((w//2)-((w//w)//w), h//3), 
                              ((w//2)-((w//w)//w), h), 3)
             pygame.draw.line(surf, self.color, (w//3, h//3), 
                              (w-(w//3), h//3), 3)
-        elif stitch == "double crochet":
+        elif stitch == "Dc":
             pygame.draw.line(surf, self.color, ((w//2)-((w//w)//w), h//3), 
                              ((w//2)-((w//w)//w), h), 3)
             pygame.draw.line(surf, self.color, (w//3, h//3), 
@@ -383,7 +384,7 @@ class Symbol():
             pygame.draw.line(surf, self.color, ((w//3)+(w//9), 
                                                 (h-(h//3)-(h//9))), 
                              (w-(w//3)-(w//9), (h-(h//3))), 3)
-        elif stitch == "treble crochet":
+        elif stitch == "Tc":
             pygame.draw.line(surf, self.color, ((w//2)-((w//w)//w), 
                                                 (h//9)+(h//9)), 
                              ((w//2)-((w//w)//w), h), 3)
@@ -395,11 +396,11 @@ class Symbol():
             pygame.draw.line(surf, self.color, ((w//3)+(w//9), 
                                                 (h-(h//3)-(h//9))), 
                              (w-(w//3)-(w//9), (h-(h//3))), 3)
-        elif stitch == "single crochet increase":
+        elif stitch == "Sc Inc":
             pygame.draw.line(surf, self.color, (w//3, h-(h//3)), (w//2, h), 3)
             pygame.draw.line(surf, self.color, (w-(w//3), h-(h//3)), 
                              (w//2, h), 3)
-        elif stitch == "half double crochet increase":
+        elif stitch == "Hdc Inc":
             pygame.draw.line(surf, self.color, ((w//9)+(w//9), h//3), 
                              (w//2, h), 3)
             pygame.draw.line(surf, self.color, (w-(w//9)-(w//9), h//3), 
@@ -408,7 +409,7 @@ class Symbol():
                              ((w//3)+(w//18), h//3), 3)
             pygame.draw.line(surf, self.color, (w-(w//18), h//3), 
                              (w-(w//3)-(w//18), h//3), 3)
-        elif stitch == "double crochet increase":
+        elif stitch == "Dc Inc":
             pygame.draw.line(surf, self.color, ((w//9)+(w//9), h//3), 
                              (w//2, h), 3)
             pygame.draw.line(surf, self.color, (w-(w//9)-(w//9), h//3), 
@@ -423,7 +424,7 @@ class Symbol():
             pygame.draw.line(surf, self.color, (w-(w//3)-(w//9), 
                                                 h-(h//3)-(h//9)), 
                                                 (w-(w//9)-(w//9), h-(h//3)), 3)
-        elif stitch == "treble crochet increase":
+        elif stitch == "Tc Inc":
             pygame.draw.line(surf, self.color, ((w//9)+(w//9), (h//9)+(h//9)), 
                              (w//2, h),3)
             pygame.draw.line(surf, self.color, (w-(w//9)-(w//9), 
@@ -443,18 +444,18 @@ class Symbol():
                              ((w//3)+(w//9), h-(h//3)-(h//9)), 3)
             pygame.draw.line(surf, self.color, (w-(w//3)-(w//9), (h//3)+(h//9))
                              , (w-(w//9)-(w//9), h-(h//3)-(h//9)), 3)
-        elif stitch == "single crochet decrease":
+        elif stitch == "Sc Dec":
             pygame.draw.line(surf, self.color, (w//2, h-(h//3)), (w//3, h), 3)
             pygame.draw.line(surf, self.color, (w//2, h-(h//3)), 
                              (w-(w//3), h), 3)
-        elif stitch == "half double crochet decrease":
+        elif stitch == "Hdc Dec":
             pygame.draw.line(surf, self.color, (w//2, h//3), 
                              ((w//9)+(w//9), h), 3)
             pygame.draw.line(surf, self.color, (w//2, h//3), 
                              (w-(w//9)-(w//9), h), 3)
             pygame.draw.line(surf, self.color, (w//3, h//3), 
                              (w-(w//3), h//3), 3)
-        elif stitch == "double crochet decrease":
+        elif stitch == "Dc Dec":
             pygame.draw.line(surf, self.color, (w//2, h//3), 
                              ((w//9)+(w//9), h), 3)
             pygame.draw.line(surf, self.color, (w//2, h//3), 
@@ -469,7 +470,7 @@ class Symbol():
                                                 h-(h//3)-(h//9)), 
                                                 (w-(w//9)-(w//9)-(w//18), 
                                                  h-(h//3)), 3)
-        elif stitch == "treble crochet decrease":
+        elif stitch == "Tc Dec":
             pygame.draw.line(surf, self.color, (w//2, (h//9)+(h//9)), 
                              ((w//9)+(w//9), h), 3)
             pygame.draw.line(surf, self.color, (w//2, (h//9)+(h//9)), 
@@ -502,7 +503,7 @@ def main():
     dt = 0
     resolution = (1280, 800)
     screen = pygame.display.set_mode(resolution, flags=pygame.FULLSCREEN)
-    symbol = Symbol(stitch="treble crochet decrease",is_dead=False)
+    symbol = Symbol(stitch="Tc Dec",is_dead=False)
     chbutton = ChButton()
     scbutton = ScButton()
     scincbutton = ScIncButton()
@@ -517,7 +518,7 @@ def main():
     tcincbutton = TcIncButton()
     tcdecbutton = TcDecButton()
     exportbutton = ExportButton()
-
+    
     running = True
     while running:
         for event in pygame.event.get():
@@ -529,6 +530,38 @@ def main():
                     running = False
                 elif event.key == pygame.K_BACKSPACE:
                     symbol = Symbol(is_dead=True)
+
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                x = event.pos[0]
+                y = event.pos[1]
+                if (x in range(10, 60)) and (y in range(10, 50)):
+                    symbol = Symbol(stitch="Ch",is_dead=False)
+                elif (x in range(70, 120)) and (y in range(10, 50)):
+                    symbol = Symbol(stitch="Sc",is_dead=False)
+                elif (x in range(130, 210)) and (y in range(10, 50)):
+                    symbol = Symbol(stitch="Sc Inc",is_dead=False)
+                elif (x in range(220, 300)) and (y in range(10, 50)):
+                    symbol = Symbol(stitch="Sc Dec",is_dead=False)
+                elif (x in range(310, 370)) and (y in range(10, 50)):
+                    symbol = Symbol(stitch="Hdc",is_dead=False)
+                elif (x in range(380, 470)) and (y in range(10, 50)):
+                    symbol = Symbol(stitch="Hdc Inc",is_dead=False)
+                elif (x in range(480, 570)) and (y in range(10, 50)):
+                    symbol = Symbol(stitch="Hdc Dec",is_dead=False)
+                elif (x in range(580, 630)) and (y in range(10, 50)):
+                    symbol = Symbol(stitch="Dc",is_dead=False)
+                elif (x in range(640, 720)) and (y in range(10, 50)):
+                    symbol = Symbol(stitch="Dc Inc",is_dead=False)
+                elif (x in range(730, 810)) and (y in range(10, 50)):
+                    symbol = Symbol(stitch="Dc Dec",is_dead=False)
+                elif (x in range(820, 870)) and (y in range(10, 50)):
+                    symbol = Symbol(stitch="Tc",is_dead=False)
+                elif (x in range(880, 960)) and (y in range(10, 50)):
+                    symbol = Symbol(stitch="Tc Inc",is_dead=False)
+                elif (x in range(970, 1050)) and (y in range(10, 50)):
+                    symbol = Symbol(stitch="Tc Dec",is_dead=False)
+                elif (x in range(1060, 1270)) and (y in range(10, 50)):
+                    pass
 
         # buttons.update(dt)        
         bg_grey = pygame.Color((200, 200, 200))          
