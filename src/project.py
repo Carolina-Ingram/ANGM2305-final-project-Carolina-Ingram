@@ -179,10 +179,10 @@ class ButtonBar():
 
 class Symbol():
 
-    def __init__(self, stitch, is_dead):
+    def __init__(self, pos, stitch, is_dead):
         self.size = 60
         self.stitch = stitch
-        self.pos = ((1280-self.size)//2, (800-self.size)//2)
+        self.pos = pos
         self.death = is_dead
         self.color = pygame.Color(0, 0, 0)
         self.surface = self.update_surface(self.stitch)
@@ -325,6 +325,40 @@ class Symbol():
             surface.blit(self.surface, self.pos)
 
 
+class Symbols():
+
+    def __init__(self, screen_res):
+        self.screen_res = screen_res
+        self.size = 60
+        self.pos = (((1280-self.size)//2, (800-self.size)//2))
+        self.symbols = []
+
+    def birth_new_symbol(self, stitch):
+        symbol = Symbol(self.pos, stitch, False)
+        self.symbols.insert(0, symbol)
+        self._update_next_symbol_pos()
+
+    def _update_next_symbol_pos(self):
+        if self._symbol_will_go_offscreen() == True:
+            x = (1280-self.size)//2
+            y = self.pos[1] + self.size
+            self.pos = ((x, y))
+        else:
+            x = self.pos[0] + self.size
+            y = self.pos[1]
+            self.pos = ((x, y))
+
+    def _symbol_will_go_offscreen(self):
+        if self.pos[0] + self.size + self.size > self.screen_res[0]:
+            return True
+        else:
+            return False
+    
+    def draw(self, surface):
+        for symbol in self.symbols:
+            symbol.draw(surface)
+
+
 def main():
     pygame.init()
     pygame.display.set_caption("Crochet Pattern Maker")
@@ -333,7 +367,7 @@ def main():
     resolution = (1280, 800)
     screen = pygame.display.set_mode(resolution, flags=pygame.FULLSCREEN)
     buttons = ButtonBar()
-    symbol = Symbol(stitch="Tc Dec",is_dead=False)
+    symbols = Symbols(resolution)
     
     running = True
     while running:
@@ -351,31 +385,31 @@ def main():
                 x = event.pos[0]
                 y = event.pos[1]
                 if (x in range(10, 60)) and (y in range(10, 50)):
-                    symbol = Symbol(stitch="Ch",is_dead=False)
+                    symbols.birth_new_symbol("Ch")
                 elif (x in range(70, 120)) and (y in range(10, 50)):
-                    symbol = Symbol(stitch="Sc",is_dead=False)
+                    symbols.birth_new_symbol("Sc")
                 elif (x in range(130, 210)) and (y in range(10, 50)):
-                    symbol = Symbol(stitch="Sc Inc",is_dead=False)
+                    symbols.birth_new_symbol("Sc Inc")
                 elif (x in range(220, 300)) and (y in range(10, 50)):
-                    symbol = Symbol(stitch="Sc Dec",is_dead=False)
+                    symbols.birth_new_symbol("Sc Dec")
                 elif (x in range(310, 370)) and (y in range(10, 50)):
-                    symbol = Symbol(stitch="Hdc",is_dead=False)
+                    symbols.birth_new_symbol("Hdc")
                 elif (x in range(380, 470)) and (y in range(10, 50)):
-                    symbol = Symbol(stitch="Hdc Inc",is_dead=False)
+                    symbols.birth_new_symbol("Hdc Inc")
                 elif (x in range(480, 570)) and (y in range(10, 50)):
-                    symbol = Symbol(stitch="Hdc Dec",is_dead=False)
+                    symbols.birth_new_symbol("Hdc Dec")
                 elif (x in range(580, 630)) and (y in range(10, 50)):
-                    symbol = Symbol(stitch="Dc",is_dead=False)
+                    symbols.birth_new_symbol("Dc")
                 elif (x in range(640, 720)) and (y in range(10, 50)):
-                    symbol = Symbol(stitch="Dc Inc",is_dead=False)
+                    symbols.birth_new_symbol("Dc Inc")
                 elif (x in range(730, 810)) and (y in range(10, 50)):
-                    symbol = Symbol(stitch="Dc Dec",is_dead=False)
+                    symbols.birth_new_symbol("Dc Dec")
                 elif (x in range(820, 870)) and (y in range(10, 50)):
-                    symbol = Symbol(stitch="Tc",is_dead=False)
+                    symbols.birth_new_symbol("Tc")
                 elif (x in range(880, 960)) and (y in range(10, 50)):
-                    symbol = Symbol(stitch="Tc Inc",is_dead=False)
+                    symbols.birth_new_symbol("Tc Inc")
                 elif (x in range(970, 1050)) and (y in range(10, 50)):
-                    symbol = Symbol(stitch="Tc Dec",is_dead=False)
+                    symbols.birth_new_symbol("Tc Dec")
                 elif (x in range(1060, 1270)) and (y in range(10, 50)):
                     pass
 
@@ -383,7 +417,7 @@ def main():
         bg_grey = pygame.Color((200, 200, 200))          
         screen.fill(bg_grey)
         buttons.draw(screen)
-        symbol.draw(screen)
+        symbols.draw(screen)
         pygame.display.flip()
         dt = clock.tick(60)
     pygame.quit()
