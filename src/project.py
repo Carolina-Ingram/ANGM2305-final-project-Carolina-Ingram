@@ -177,6 +177,26 @@ class ButtonBar():
         surface.blit(self.surface, self.pos)
 
 
+class Page():
+
+    def __init__(self, page_size):
+        self.pos = (20, 60)
+        self.width = page_size[0]
+        self.height = page_size[1]
+        self.color = pygame.Color(255, 255, 255)
+        self.outline_color = pygame.Color(100, 100, 100)
+        self.surface = self.update()
+
+    def update(self):
+        surf = pygame.Surface((self.width, self.height))
+        surf.fill(self.color)
+        pygame.draw.rect(surf, self.outline_color, (0, 0, self.width, self.height), 2)
+        return surf
+
+    def draw(self, surface):
+        surface.blit(self.surface, self.pos)
+
+
 class Symbol():
 
     def __init__(self, pos, stitch, is_dead):
@@ -327,10 +347,10 @@ class Symbol():
 
 class Symbols():
 
-    def __init__(self, screen_res):
-        self.screen_res = screen_res
+    def __init__(self, page_res):
+        self.page_res = page_res
         self.size = 60
-        self.pos = (((1280-self.size)//2, (800-self.size)//2))
+        self.pos = ((40, 90))
         self.symbols = []
 
     def birth_new_symbol(self, stitch):
@@ -339,8 +359,12 @@ class Symbols():
         self._update_next_symbol_pos()
 
     def _update_next_symbol_pos(self):
-        if self._symbol_will_go_offscreen() == True:
-            x = (1280-self.size)//2
+        if (self._symbol_will_go_offpage_x() == True) and (self._symbol_will_go_offpage_y() == True):
+            x = 40
+            y = 90
+            self.pos = ((x, y))
+        elif self._symbol_will_go_offpage_x() == True:
+            x = 40
             y = self.pos[1] + self.size
             self.pos = ((x, y))
         else:
@@ -348,8 +372,14 @@ class Symbols():
             y = self.pos[1]
             self.pos = ((x, y))
 
-    def _symbol_will_go_offscreen(self):
-        if self.pos[0] + self.size + self.size > self.screen_res[0]:
+    def _symbol_will_go_offpage_y(self):
+        if self.pos[1] + self.size > self.page_res[1]:
+            return True
+        else:
+            return False
+
+    def _symbol_will_go_offpage_x(self):
+        if self.pos[0] + self.size + self.size > self.page_res[0]:
             return True
         else:
             return False
@@ -365,9 +395,11 @@ def main():
     clock = pygame.time.Clock()
     dt = 0
     resolution = (1280, 800)
+    page_size = (1240, 720)
     screen = pygame.display.set_mode(resolution, flags=pygame.FULLSCREEN)
     buttons = ButtonBar()
-    symbols = Symbols(resolution)
+    page = Page(page_size)
+    symbols = Symbols(page_size)
     
     running = True
     while running:
@@ -417,6 +449,7 @@ def main():
         bg_grey = pygame.Color((200, 200, 200))          
         screen.fill(bg_grey)
         buttons.draw(screen)
+        page.draw(screen)
         symbols.draw(screen)
         pygame.display.flip()
         dt = clock.tick(60)
