@@ -1,16 +1,4 @@
 import pygame
-import sys
-
-
-# Plan for symbol drawing system:
-# 1) Start with a keyboard drawing system
-#       - Create a class for the symbol
-#       - Use an update_surface function to draw different symbols onto the 
-#         symbol surface when supplied with the associated symbol name
-#       - Use event loop to detect keyboard input and supply the correct 
-#         symbol name to update_surface
-# 2) Expand drawing system to use UI if there's time
-
 
 
 class ButtonBar():
@@ -199,11 +187,12 @@ class Page():
 
 class Symbol():
 
-    def __init__(self, pos, stitch, is_dead):
+    def __init__(self, pos, stitch, is_dead, is_chosen):
         self.size = 60
         self.stitch = stitch
         self.pos = pos
         self.death = is_dead
+        self.chosen = is_chosen
         self.color = pygame.Color(0, 0, 0)
         self.surface = self.update_surface(self.stitch)
 
@@ -338,6 +327,16 @@ class Symbol():
         surf.set_colorkey((255, 255, 255), 0)
         return surf
 
+    def determine_if_chosen(self, event_x, event_y):
+        x = self.pos[0]
+        y = self.pos[1]
+        if (event_x in range(x, (x)+self.size)) and (
+            event_y in range(y, (y)+self.size)):
+            self.chosen = True
+        else:
+            self.chosen = False
+
+
     def draw(self, surface):
         if self.death == True:
             return
@@ -352,9 +351,10 @@ class Symbols():
         self.size = 60
         self.pos = ((40, 90))
         self.symbols = []
+        self.selected_symbols = []
 
     def birth_new_symbol(self, stitch):
-        symbol = Symbol(self.pos, stitch, False)
+        symbol = Symbol(self.pos, stitch, False, True)
         self.symbols.insert(0, symbol)
         self._update_next_symbol_pos()
 
@@ -383,6 +383,19 @@ class Symbols():
             return True
         else:
             return False
+
+    def move_symbol(self, symbol, direction):
+        x = symbol.pos[0]
+        y = symbol.pos[1]
+        if direction == "up":
+            y -= 5
+        elif direction == "down":
+            y += 5
+        elif direction == "right":
+            x += 5
+        elif direction == "left":
+            x -= 5
+        symbol.pos = (x, y)
     
     def draw(self, surface):
         for symbol in self.symbols:
@@ -411,11 +424,21 @@ def main():
                 if event.key == pygame.K_ESCAPE:
                     running = False
                 elif event.key == pygame.K_BACKSPACE:
-                    symbol = Symbol(is_dead=True)
+                    pass
+                for symbol in symbols.selected_symbols:
+                    if event.key == pygame.K_UP:
+                        symbols.move_symbol(symbol, "up")
+                    elif event.key == pygame.K_DOWN:
+                        symbols.move_symbol(symbol, "down")
+                    elif event.key == pygame.K_RIGHT:
+                        symbols.move_symbol(symbol, "right")
+                    elif event.key == pygame.K_LEFT:
+                        symbols.move_symbol(symbol, "left") 
 
             elif event.type == pygame.MOUSEBUTTONDOWN:
-                x = event.pos[0]
-                y = event.pos[1]
+                mouse_pos = pygame.mouse.get_pos()
+                x = mouse_pos[0]
+                y = mouse_pos[1]
                 if (x in range(10, 60)) and (y in range(10, 50)):
                     symbols.birth_new_symbol("Ch")
                 elif (x in range(70, 120)) and (y in range(10, 50)):
@@ -444,6 +467,13 @@ def main():
                     symbols.birth_new_symbol("Tc Dec")
                 elif (x in range(1060, 1270)) and (y in range(10, 50)):
                     pass
+                for symbol in symbols.symbols:
+                    if (x in range(symbol.pos[0], (symbol.pos[0])+60)
+                        ) and (y in range(symbol.pos[1], (symbol.pos[1])+60)):
+                        if symbol not in symbols.selected_symbols:
+                            symbols.selected_symbols.append(symbol)
+                        else:
+                            symbols.selected_symbols.remove(symbol)
 
         # buttons.update(dt)        
         bg_grey = pygame.Color((200, 200, 200))          
