@@ -192,6 +192,7 @@ class Symbol():
         self.stitch = stitch
         self.pos = pos
         self.death = is_dead
+        self.angle = 0
         self.color = pygame.Color(0, 0, 0)
         self.surface = self.update_surface(self.stitch, "none")
 
@@ -199,145 +200,188 @@ class Symbol():
         surf = pygame.Surface((self.size,self.size))
         w = surf.width
         h = surf.height
+        center = ((w//2, h//2))
         surf.fill(pygame.Color(255, 255, 255))
-        if stitch == "Ch":
-            pygame.draw.ellipse(surf, self.color, (w//3, h-(h//6), 
-                                                   w//3, h//6), 3)
-        elif stitch == "Sc":
-            pygame.draw.line(surf, self.color, ((w//2)-((w//w)//w), h-(h//3)), 
-                             ((w//2)-((w//w)//w), h), 3)
-            pygame.draw.line(surf, self.color, (w//3, h-(h//6)-(h//h)), 
-                             (w-(w//3), h-(h//6)-(h//h)), 3)
-        elif stitch == "Hdc":
-            pygame.draw.line(surf, self.color, ((w//2)-((w//w)//w), h//3), 
-                             ((w//2)-((w//w)//w), h), 3)
-            pygame.draw.line(surf, self.color, (w//3, h//3), 
-                             (w-(w//3), h//3), 3)
-        elif stitch == "Dc":
-            pygame.draw.line(surf, self.color, ((w//2)-((w//w)//w), h//3), 
-                             ((w//2)-((w//w)//w), h), 3)
-            pygame.draw.line(surf, self.color, (w//3, h//3), 
-                             (w-(w//3), h//3), 3)
-            pygame.draw.line(surf, self.color, ((w//3)+(w//9), 
-                                                (h-(h//3)-(h//9))), 
-                             (w-(w//3)-(w//9), (h-(h//3))), 3)
-        elif stitch == "Tc":
-            pygame.draw.line(surf, self.color, ((w//2)-((w//w)//w), 
-                                                (h//9)+(h//9)), 
-                             ((w//2)-((w//w)//w), h), 3)
-            pygame.draw.line(surf, self.color, (w//3, (h//9)+(h//9)), 
-                             (w-(w//3), (h//9)+(h//9)), 3)
-            pygame.draw.line(surf, self.color, ((w//3)+(w//9), 
-                                                (h-(h//3)-(h//9)-(h//9))), 
-                             (w-(w//3)-(w//9), (h-(h//3)-(h/9))), 3)
-            pygame.draw.line(surf, self.color, ((w//3)+(w//9), 
-                                                (h-(h//3)-(h//9))), 
-                             (w-(w//3)-(w//9), (h-(h//3))), 3)
-        elif stitch == "Sc Inc":
-            pygame.draw.line(surf, self.color, (w//3, h-(h//3)), (w//2, h), 3)
-            pygame.draw.line(surf, self.color, (w-(w//3), h-(h//3)), 
-                             (w//2, h), 3)
-        elif stitch == "Hdc Inc":
-            pygame.draw.line(surf, self.color, ((w//9)+(w//9), h//3), 
-                             (w//2, h), 3)
-            pygame.draw.line(surf, self.color, (w-(w//9)-(w//9), h//3), 
-                             (w//2, h), 3)
-            pygame.draw.line(surf, self.color, (w//18, h//3), 
-                             ((w//3)+(w//18), h//3), 3)
-            pygame.draw.line(surf, self.color, (w-(w//18), h//3), 
-                             (w-(w//3)-(w//18), h//3), 3)
-        elif stitch == "Dc Inc":
-            pygame.draw.line(surf, self.color, ((w//9)+(w//9), h//3), 
-                             (w//2, h), 3)
-            pygame.draw.line(surf, self.color, (w-(w//9)-(w//9), h//3), 
-                             (w//2, h), 3)
-            pygame.draw.line(surf, self.color, (w//18, h//3), 
-                             ((w//3)+(w//18), h//3), 3)
-            pygame.draw.line(surf, self.color, (w-(w//18), h//3), 
-                             (w-(w//3)-(w//18), h//3), 3)
-            pygame.draw.line(surf, self.color, ((w//9)+(w//9), 
-                                                h-(h//3)-(h//9)), 
-                                                ((w//3)+(w//9), h-(h//3)), 3)
-            pygame.draw.line(surf, self.color, (w-(w//3)-(w//9), 
-                                                h-(h//3)-(h//9)), 
-                                                (w-(w//9)-(w//9), h-(h//3)), 3)
-        elif stitch == "Tc Inc":
-            pygame.draw.line(surf, self.color, ((w//9)+(w//9), (h//9)+(h//9)), 
-                             (w//2, h),3)
-            pygame.draw.line(surf, self.color, (w-(w//9)-(w//9), 
-                                                (h//9)+(h//9)), (w//2, h),3)
-            pygame.draw.line(surf, self.color, ((w//18), (h//9)+(h//9)), 
-                             ((w//3)+(w//18), (h//9)+(h//9)), 3)
-            pygame.draw.line(surf, self.color, (w-(w//3)-(w//18), 
-                                                (h//9)+(h//9)), 
-                                                (w-(w//18), (h//9)+(h//9)), 3)
-            pygame.draw.line(surf, self.color, ((w//9)+(w//9), 
-                                                h-(h//3)-(h//9)), 
-                                                ((w//3)+(w//9), h-(h//3)), 3)
-            pygame.draw.line(surf, self.color, (w-(w//3)-(w//9), 
-                                                h-(h//3)-(h//9)), 
-                                                (w-(w//9)-(w//9), h-(h//3)), 3)
-            pygame.draw.line(surf, self.color, ((w//9)+(w//9), (h//3)+(h//9)), 
-                             ((w//3)+(w//9), h-(h//3)-(h//9)), 3)
-            pygame.draw.line(surf, self.color, (w-(w//3)-(w//9), (h//3)+(h//9))
-                             , (w-(w//9)-(w//9), h-(h//3)-(h//9)), 3)
-        elif stitch == "Sc Dec":
-            pygame.draw.line(surf, self.color, (w//2, h-(h//3)), (w//3, h), 3)
-            pygame.draw.line(surf, self.color, (w//2, h-(h//3)), 
-                             (w-(w//3), h), 3)
-        elif stitch == "Hdc Dec":
-            pygame.draw.line(surf, self.color, (w//2, h//3), 
-                             ((w//9)+(w//9), h), 3)
-            pygame.draw.line(surf, self.color, (w//2, h//3), 
-                             (w-(w//9)-(w//9), h), 3)
-            pygame.draw.line(surf, self.color, (w//3, h//3), 
-                             (w-(w//3), h//3), 3)
-        elif stitch == "Dc Dec":
-            pygame.draw.line(surf, self.color, (w//2, h//3), 
-                             ((w//9)+(w//9), h), 3)
-            pygame.draw.line(surf, self.color, (w//2, h//3), 
-                             (w-(w//9)-(w//9), h), 3)
-            pygame.draw.line(surf, self.color, (w//3, h//3), 
-                             (w-(w//3), h//3), 3)
-            pygame.draw.line(surf, self.color, ((w//9)+(w//9)+(w//18), 
-                                                h-(h//3)-(h//9)), 
-                                                ((w//3)+(w//9)+(w//18), 
-                                                 h-(h//3)), 3)
-            pygame.draw.line(surf, self.color, ((w//3)+(w//9)+(w//18), 
-                                                h-(h//3)-(h//9)), 
-                                                (w-(w//9)-(w//9)-(w//18), 
-                                                 h-(h//3)), 3)
-        elif stitch == "Tc Dec":
-            pygame.draw.line(surf, self.color, (w//2, (h//9)+(h//9)), 
-                             ((w//9)+(w//9), h), 3)
-            pygame.draw.line(surf, self.color, (w//2, (h//9)+(h//9)), 
-                             (w-(w//9)-(w//9), h), 3)
-            pygame.draw.line(surf, self.color, (w//3, (h//9)+(h//9)), 
-                             (w-(w//3), (h//9)+(h//9)), 3)
-            pygame.draw.line(surf, self.color, ((w//3)-(w//18), 
-                                                h-(h//3)-(h//9)), 
-                                                (w//2, h-(h//3)), 3)
-            pygame.draw.line(surf, self.color, ((w//3)-(w//18), 
-                                                (h//3)+(h//9)), 
-                                                (w-(w//3)+(w//18), 
-                                                 h-(h//3)), 3)
-            pygame.draw.line(surf, self.color, (w//2, (h//3)+(h//9)), 
-                             (w-(w//3)+(w//18), h-(h//3)-(h//9)), 3)
-        elif stitch == "none":
-            pass
+        self._draw_symbol(surf, stitch, w, h)
+        if direction != "none":
+            self._rotate_symbol(self.surface, direction, center)
         surf.set_colorkey((255, 255, 255), 0)
-        if direction == "clockwise":
-            rotated_symbol = pygame.transform.rotate(surf, -25)
-            rotated_symbol_center = rotated_symbol.get_rect(center = surf.get_rect(center = (w, h)).center)
-            surf.blit(rotated_symbol, (rotated_symbol_center))
-        elif direction == "counter clockwise":
-            rotated_symbol = pygame.transform.rotate(surf, 25)
-            rotated_symbol_center = rotated_symbol.get_rect(center = surf.get_rect(center = (w, h)).center)
-            surf.blit(rotated_symbol, (rotated_symbol_center))
-        elif direction == "none":
-            pass
         return surf
 
+    def _draw_symbol(self, surf, stitch, w, h):
+        if stitch == "Ch":
+            self._draw_ch(surf, w, h)
+        elif stitch == "Sc":
+            self._draw_sc(surf, w, h)
+        elif stitch == "Hdc":
+            self._draw_hdc(surf, w, h)
+        elif stitch == "Dc":
+            self._draw_dc(surf, w, h)
+        elif stitch == "Tc":
+            self._draw_tc(surf, w, h)
+        elif stitch == "Sc Inc":
+            self._draw_scinc(surf, w, h)
+        elif stitch == "Hdc Inc":
+            self._draw_hdcinc(surf, w, h)
+        elif stitch == "Dc Inc":
+            self._draw_dcinc(surf, w, h)
+        elif stitch == "Tc Inc":
+            self._draw_tcinc(surf, w, h)
+        elif stitch == "Sc Dec":
+            self._draw_scdec(surf, w, h)
+        elif stitch == "Hdc Dec":
+            self._draw_hdcdec(surf, w, h)
+        elif stitch == "Dc Dec":
+            self._draw_dcdec(surf, w, h)
+        elif stitch == "Tc Dec":
+            self._draw_tcdec(surf, w, h)
+        return surf
+
+    def _draw_ch(self, surf, w, h):
+        pygame.draw.ellipse(surf, self.color, (w//3, h-(h//6), w//3, h//6), 3)
+        return surf
+
+    def _draw_sc(self, surf, w, h):
+        pygame.draw.line(surf, self.color, ((w//2)-((w//w)//w), h-(h//3)), 
+                         ((w//2)-((w//w)//w), h), 3)
+        pygame.draw.line(surf, self.color, (w//3, h-(h//6)-(h//h)), 
+                         (w-(w//3), h-(h//6)-(h//h)), 3)
+        return surf
+    
+    def _draw_hdc(self, surf, w, h):
+        pygame.draw.line(surf, self.color, ((w//2)-((w//w)//w), h//3), 
+                         ((w//2)-((w//w)//w), h), 3)
+        pygame.draw.line(surf, self.color, (w//3, h//3), 
+                         (w-(w//3), h//3), 3)
+        return surf
+    
+    def _draw_dc(self, surf, w, h):
+        pygame.draw.line(surf, self.color, ((w//2)-((w//w)//w), h//3), 
+                         ((w//2)-((w//w)//w), h), 3)
+        pygame.draw.line(surf, self.color, (w//3, h//3), (w-(w//3), h//3), 3)
+        pygame.draw.line(surf, self.color, ((w//3)+(w//9), (h-(h//3)-(h//9))), 
+                         (w-(w//3)-(w//9), (h-(h//3))), 3)
+        return surf
+    
+    def _draw_tc(self, surf, w, h):
+        pygame.draw.line(surf, self.color, ((w//2)-((w//w)//w), (h//9)+(h//9)), 
+                         ((w//2)-((w//w)//w), h), 3)
+        pygame.draw.line(surf, self.color, (w//3, (h//9)+(h//9)), 
+                         (w-(w//3), (h//9)+(h//9)), 3)
+        pygame.draw.line(surf, self.color, 
+                         ((w//3)+(w//9), (h-(h//3)-(h//9)-(h//9))), 
+                         (w-(w//3)-(w//9), (h-(h//3)-(h/9))), 3)
+        pygame.draw.line(surf, self.color, ((w//3)+(w//9), (h-(h//3)-(h//9))), 
+                         (w-(w//3)-(w//9), (h-(h//3))), 3)
+        return surf
+    
+    def _draw_scinc(self, surf, w, h):
+        pygame.draw.line(surf, self.color, (w//3, h-(h//3)), (w//2, h), 3)
+        pygame.draw.line(surf, self.color, (w-(w//3), h-(h//3)), (w//2, h), 3)
+        return surf
+    
+    def _draw_hdcinc(self, surf, w, h):
+        pygame.draw.line(surf, self.color, ((w//9)+(w//9), h//3), (w//2, h), 3)
+        pygame.draw.line(surf, self.color, (w-(w//9)-(w//9), h//3), 
+                         (w//2, h), 3)
+        pygame.draw.line(surf, self.color, (w//18, h//3), 
+                         ((w//3)+(w//18), h//3), 3)
+        pygame.draw.line(surf, self.color, (w-(w//18), h//3), 
+                         (w-(w//3)-(w//18), h//3), 3)
+        return surf
+    
+    def _draw_dcinc(self, surf, w, h):
+        pygame.draw.line(surf, self.color, ((w//9)+(w//9), h//3), (w//2, h), 3)
+        pygame.draw.line(surf, self.color, (w-(w//9)-(w//9), h//3), 
+                         (w//2, h), 3)
+        pygame.draw.line(surf, self.color, (w//18, h//3), 
+                         ((w//3)+(w//18), h//3), 3)
+        pygame.draw.line(surf, self.color, (w-(w//18), h//3), 
+                         (w-(w//3)-(w//18), h//3), 3)
+        pygame.draw.line(surf, self.color, ((w//9)+(w//9), h-(h//3)-(h//9)), 
+                         ((w//3)+(w//9), h-(h//3)), 3)
+        pygame.draw.line(surf, self.color, (w-(w//3)-(w//9), h-(h//3)-(h//9)), 
+                         (w-(w//9)-(w//9), h-(h//3)), 3)
+        return surf
+    
+    def _draw_tcinc(self, surf, w, h):
+        pygame.draw.line(surf, self.color, ((w//9)+(w//9), (h//9)+(h//9)), 
+                         (w//2, h),3)
+        pygame.draw.line(surf, self.color, (w-(w//9)-(w//9), (h//9)+(h//9)), 
+                         (w//2, h),3)
+        pygame.draw.line(surf, self.color, ((w//18), (h//9)+(h//9)), 
+                         ((w//3)+(w//18), (h//9)+(h//9)), 3)
+        pygame.draw.line(surf, self.color, (w-(w//3)-(w//18), (h//9)+(h//9)), 
+                         (w-(w//18), (h//9)+(h//9)), 3)
+        pygame.draw.line(surf, self.color, ((w//9)+(w//9), h-(h//3)-(h//9)), 
+                         ((w//3)+(w//9), h-(h//3)), 3)
+        pygame.draw.line(surf, self.color, (w-(w//3)-(w//9), h-(h//3)-(h//9)), 
+                         (w-(w//9)-(w//9), h-(h//3)), 3)
+        pygame.draw.line(surf, self.color, ((w//9)+(w//9), (h//3)+(h//9)), 
+                         ((w//3)+(w//9), h-(h//3)-(h//9)), 3)
+        pygame.draw.line(surf, self.color, (w-(w//3)-(w//9), (h//3)+(h//9)), 
+                         (w-(w//9)-(w//9), h-(h//3)-(h//9)), 3)
+        return surf
+    
+    def _draw_scdec(self, surf, w, h):
+        pygame.draw.line(surf, self.color, (w//2, h-(h//3)), (w//3, h), 3)
+        pygame.draw.line(surf, self.color, (w//2, h-(h//3)), (w-(w//3), h), 3)
+        return surf
+    
+    def _draw_hdcdec(self, surf, w, h):
+        pygame.draw.line(surf, self.color, (w//2, h//3), ((w//9)+(w//9), h), 3)
+        pygame.draw.line(surf, self.color, (w//2, h//3), 
+                         (w-(w//9)-(w//9), h), 3)
+        pygame.draw.line(surf, self.color, (w//3, h//3), (w-(w//3), h//3), 3)
+        return surf
+    
+    def _draw_dcdec(self, surf, w, h):
+        pygame.draw.line(surf, self.color, (w//2, h//3), ((w//9)+(w//9), h), 3)
+        pygame.draw.line(surf, self.color, (w//2, h//3), 
+                         (w-(w//9)-(w//9), h), 3)
+        pygame.draw.line(surf, self.color, (w//3, h//3), (w-(w//3), h//3), 3)
+        pygame.draw.line(surf, self.color, ((w//9)+(w//9)+(w//18), 
+                                            h-(h//3)-(h//9)), 
+                                            ((w//3)+(w//9)+(w//18), 
+                                             h-(h//3)), 3)
+        pygame.draw.line(surf, self.color, ((w//3)+(w//9)+(w//18), 
+                                            h-(h//3)-(h//9)), 
+                                            (w-(w//9)-(w//9)-(w//18), 
+                                             h-(h//3)), 3)
+        return surf
+    
+    def _draw_tcdec(self, surf, w, h):
+        pygame.draw.line(surf, self.color, (w//2, (h//9)+(h//9)), 
+                         ((w//9)+(w//9), h), 3)
+        pygame.draw.line(surf, self.color, (w//2, (h//9)+(h//9)), 
+                         (w-(w//9)-(w//9), h), 3)
+        pygame.draw.line(surf, self.color, (w//3, (h//9)+(h//9)), 
+                         (w-(w//3), (h//9)+(h//9)), 3)
+        pygame.draw.line(surf, self.color, ((w//3)-(w//18), h-(h//3)-(h//9)), 
+                         (w//2, h-(h//3)), 3)
+        pygame.draw.line(surf, self.color, ((w//3)-(w//18), (h//3)+(h//9)), 
+                         (w-(w//3)+(w//18), h-(h//3)), 3)
+        pygame.draw.line(surf, self.color, (w//2, (h//3)+(h//9)), 
+                         (w-(w//3)+(w//18), h-(h//3)-(h//9)), 3)
+        return surf
+
+    def _rotate_symbol(self, surf, direction, center):
+        new_surf = pygame.Surface((self.size, self.size))
+        fill_color = pygame.Color(0, 0, 255)
+        new_surf.fill(fill_color)
+        if direction == "clockwise":
+            rotated_symbol = pygame.transform.rotate(surf, -45)
+            rotation_pos = rotated_symbol.get_rect(center = surf.get_rect(center = center).center)
+            new_surf.blit(rotated_symbol, rotation_pos)
+            new_surf.set_colorkey(fill_color)
+            self.surface = new_surf
+        elif direction == "counter clockwise":
+            rotated_symbol = pygame.transform.rotate(surf, 45)
+            rotation_pos = rotated_symbol.get_rect(center = surf.get_rect(center = center).center)
+            new_surf.blit(rotated_symbol, rotation_pos)
+            new_surf.set_colorkey(fill_color)
+            self.surface = new_surf
+    
     def draw(self, surface):
         if self.death == True:
             return
@@ -399,12 +443,11 @@ class Symbols():
         symbol.pos = (x, y)
 
     def rotate_symbol(self, symbol, direction):
+        stitch = symbol.stitch
         if direction == "clockwise":
-            Symbol.update_surface(symbol, "none", "clockwise")
-            print("rotated clockwise")
+            Symbol.update_surface(symbol, stitch, "clockwise")
         elif direction == "counter clockwise":
-            Symbol.update_surface(symbol, "none", "counter clockwise")
-            print("rotated counter clockwise")
+            Symbol.update_surface(symbol, stitch, "counter clockwise")
 
     def draw(self, surface):
         for symbol in self.symbols:
