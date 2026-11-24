@@ -187,16 +187,15 @@ class Page():
 
 class Symbol():
 
-    def __init__(self, pos, stitch, is_dead, is_chosen):
+    def __init__(self, pos, stitch, is_dead):
         self.size = 60
         self.stitch = stitch
         self.pos = pos
         self.death = is_dead
-        self.chosen = is_chosen
         self.color = pygame.Color(0, 0, 0)
-        self.surface = self.update_surface(self.stitch)
+        self.surface = self.update_surface(self.stitch, "none")
 
-    def update_surface(self, stitch):
+    def update_surface(self, stitch, direction):
         surf = pygame.Surface((self.size,self.size))
         w = surf.width
         h = surf.height
@@ -324,18 +323,20 @@ class Symbol():
                                                  h-(h//3)), 3)
             pygame.draw.line(surf, self.color, (w//2, (h//3)+(h//9)), 
                              (w-(w//3)+(w//18), h-(h//3)-(h//9)), 3)
+        elif stitch == "none":
+            pass
         surf.set_colorkey((255, 255, 255), 0)
+        if direction == "clockwise":
+            rotated_symbol = pygame.transform.rotate(surf, -25)
+            rotated_symbol_center = rotated_symbol.get_rect(center = surf.get_rect(center = (w, h)).center)
+            surf.blit(rotated_symbol, (rotated_symbol_center))
+        elif direction == "counter clockwise":
+            rotated_symbol = pygame.transform.rotate(surf, 25)
+            rotated_symbol_center = rotated_symbol.get_rect(center = surf.get_rect(center = (w, h)).center)
+            surf.blit(rotated_symbol, (rotated_symbol_center))
+        elif direction == "none":
+            pass
         return surf
-
-    def determine_if_chosen(self, event_x, event_y):
-        x = self.pos[0]
-        y = self.pos[1]
-        if (event_x in range(x, (x)+self.size)) and (
-            event_y in range(y, (y)+self.size)):
-            self.chosen = True
-        else:
-            self.chosen = False
-
 
     def draw(self, surface):
         if self.death == True:
@@ -354,7 +355,7 @@ class Symbols():
         self.selected_symbols = []
 
     def birth_new_symbol(self, stitch):
-        symbol = Symbol(self.pos, stitch, False, True)
+        symbol = Symbol(self.pos, stitch, False)
         self.symbols.insert(0, symbol)
         self._update_next_symbol_pos()
 
@@ -396,7 +397,15 @@ class Symbols():
         elif direction == "left":
             x -= 5
         symbol.pos = (x, y)
-    
+
+    def rotate_symbol(self, symbol, direction):
+        if direction == "clockwise":
+            Symbol.update_surface(symbol, "none", "clockwise")
+            print("rotated clockwise")
+        elif direction == "counter clockwise":
+            Symbol.update_surface(symbol, "none", "counter clockwise")
+            print("rotated counter clockwise")
+
     def draw(self, surface):
         for symbol in self.symbols:
             symbol.draw(surface)
@@ -433,7 +442,11 @@ def main():
                     elif event.key == pygame.K_RIGHT:
                         symbols.move_symbol(symbol, "right")
                     elif event.key == pygame.K_LEFT:
-                        symbols.move_symbol(symbol, "left") 
+                        symbols.move_symbol(symbol, "left")
+                    elif event.key == pygame.K_4:
+                        symbols.rotate_symbol(symbol, "counter clockwise")
+                    elif event.key == pygame.K_6:
+                        symbols.rotate_symbol(symbol, "clockwise") 
 
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 mouse_pos = pygame.mouse.get_pos()
