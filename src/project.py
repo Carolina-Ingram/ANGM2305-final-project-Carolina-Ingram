@@ -468,16 +468,17 @@ def main():
     symbols = Symbols(page_size)
     
     running = True
+    cooldown = 250
+    key_time = 0
     while running:
         for event in pygame.event.get():
+            pygame.key.set_repeat(100)
             if event.type == pygame.QUIT:
                 running = False
-            
+    
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     running = False
-                elif event.key == pygame.K_BACKSPACE:
-                    pass
                 for symbol in symbols.selected_symbols:
                     if event.key == pygame.K_UP:
                         symbols.move_symbol(symbol, "up")
@@ -488,9 +489,17 @@ def main():
                     elif event.key == pygame.K_LEFT:
                         symbols.move_symbol(symbol, "left")
                     elif event.key == pygame.K_COMMA:
-                        symbols.rotate_symbol(symbol, "counter clockwise")
+                        time_now = pygame.time.get_ticks()
+                        if (key_time + cooldown < time_now):
+                            symbols.rotate_symbol(symbol, "counter clockwise")
+                            key_time = time_now
                     elif event.key == pygame.K_PERIOD:
-                        symbols.rotate_symbol(symbol, "clockwise") 
+                        time_now = pygame.time.get_ticks()
+                        if (key_time + cooldown < time_now):
+                            symbols.rotate_symbol(symbol, "clockwise")
+                            key_time = time_now
+                    elif event.key == pygame.K_BACKSPACE:
+                        pass
 
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 mouse_pos = pygame.mouse.get_pos()
@@ -532,7 +541,6 @@ def main():
                         else:
                             symbols.selected_symbols.remove(symbol)
 
-        # buttons.update(dt)        
         bg_grey = pygame.Color((200, 200, 200))          
         screen.fill(bg_grey)
         buttons.draw(screen)
