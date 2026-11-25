@@ -187,11 +187,11 @@ class Page():
 
 class Symbol():
 
-    def __init__(self, pos, stitch, is_dead):
+    def __init__(self, pos, stitch):
         self.size = 60
         self.stitch = stitch
         self.pos = pos
-        self.death = is_dead
+        self.death = False
         self.color = pygame.Color(0, 0, 0)
         self.stored_surface = pygame.Surface((self.size, self.size))
         self.angle = 0
@@ -403,7 +403,7 @@ class Symbols():
         self.selected_symbols = []
 
     def birth_new_symbol(self, stitch):
-        symbol = Symbol(self.pos, stitch, False)
+        symbol = Symbol(self.pos, stitch)
         self.symbols.insert(0, symbol)
         self._update_next_symbol_pos()
 
@@ -499,7 +499,14 @@ def main():
                             symbols.rotate_symbol(symbol, "clockwise")
                             key_time = time_now
                     elif event.key == pygame.K_BACKSPACE:
-                        pass
+                        time_now = pygame.time.get_ticks()
+                        if (key_time + cooldown < time_now):
+                            symbol.death = True
+                            symbols.selected_symbols.remove(symbol)
+                            symbols.symbols.remove(symbol)
+                            print(symbols.symbols)
+                            print(symbols.selected_symbols)
+                            key_time = time_now
 
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 mouse_pos = pygame.mouse.get_pos()
@@ -538,6 +545,8 @@ def main():
                         ) and (y in range(symbol.pos[1], (symbol.pos[1])+60)):
                         if symbol not in symbols.selected_symbols:
                             symbols.selected_symbols.append(symbol)
+                            print(symbols.symbols)
+                            print(symbols.selected_symbols)
                         else:
                             symbols.selected_symbols.remove(symbol)
 
