@@ -192,8 +192,9 @@ class Symbol():
         self.stitch = stitch
         self.pos = pos
         self.death = is_dead
-        self.angle = 0
         self.color = pygame.Color(0, 0, 0)
+        self.stored_surface = pygame.Surface((self.size, self.size))
+        self.angle = 0
         self.surface = self.update_surface(self.stitch, "none")
 
     def update_surface(self, stitch, direction):
@@ -203,8 +204,9 @@ class Symbol():
         center = ((w//2, h//2))
         surf.fill(pygame.Color(255, 255, 255))
         self._draw_symbol(surf, stitch, w, h)
+        self.stored_surface = surf
         if direction != "none":
-            self._rotate_symbol(self.surface, direction, center)
+            self._rotate_symbol(self.stored_surface, direction, center)
         surf.set_colorkey((255, 255, 255), 0)
         return surf
 
@@ -366,21 +368,23 @@ class Symbol():
         return surf
 
     def _rotate_symbol(self, surf, direction, center):
+        self.decide_angle(direction)
         new_surf = pygame.Surface((self.size, self.size))
         fill_color = pygame.Color(0, 0, 255)
         new_surf.fill(fill_color)
+        rotated_symbol = pygame.transform.rotate(surf, self.angle)
+        rotation_pos = rotated_symbol.get_rect(center = surf.get_rect(center = center).center)
+        new_surf.blit(rotated_symbol, rotation_pos)
+        new_surf.set_colorkey(fill_color)
+        self.surface = new_surf
+
+    def decide_angle(self, direction):
+        angle = self.angle
         if direction == "clockwise":
-            rotated_symbol = pygame.transform.rotate(surf, -45)
-            rotation_pos = rotated_symbol.get_rect(center = surf.get_rect(center = center).center)
-            new_surf.blit(rotated_symbol, rotation_pos)
-            new_surf.set_colorkey(fill_color)
-            self.surface = new_surf
+            angle -= 22.5            
         elif direction == "counter clockwise":
-            rotated_symbol = pygame.transform.rotate(surf, 45)
-            rotation_pos = rotated_symbol.get_rect(center = surf.get_rect(center = center).center)
-            new_surf.blit(rotated_symbol, rotation_pos)
-            new_surf.set_colorkey(fill_color)
-            self.surface = new_surf
+            angle += 22.5
+        self.angle = angle
     
     def draw(self, surface):
         if self.death == True:
@@ -444,10 +448,7 @@ class Symbols():
 
     def rotate_symbol(self, symbol, direction):
         stitch = symbol.stitch
-        if direction == "clockwise":
-            Symbol.update_surface(symbol, stitch, "clockwise")
-        elif direction == "counter clockwise":
-            Symbol.update_surface(symbol, stitch, "counter clockwise")
+        Symbol.update_surface(symbol, stitch, direction)
 
     def draw(self, surface):
         for symbol in self.symbols:
@@ -486,9 +487,9 @@ def main():
                         symbols.move_symbol(symbol, "right")
                     elif event.key == pygame.K_LEFT:
                         symbols.move_symbol(symbol, "left")
-                    elif event.key == pygame.K_4:
+                    elif event.key == pygame.K_COMMA:
                         symbols.rotate_symbol(symbol, "counter clockwise")
-                    elif event.key == pygame.K_6:
+                    elif event.key == pygame.K_PERIOD:
                         symbols.rotate_symbol(symbol, "clockwise") 
 
             elif event.type == pygame.MOUSEBUTTONDOWN:
