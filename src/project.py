@@ -1,3 +1,4 @@
+from PIL import Image
 import pygame
 
 
@@ -183,6 +184,38 @@ class Page():
 
     def draw(self, surface):
         surface.blit(self.surface, self.pos)
+
+
+class ExportConfirmation():
+
+    def __init__(self, is_active, screen_res):
+        self.active = is_active
+        self.screen_res = screen_res
+        self.width = 430
+        self.height = 100
+        self.pos = ((screen_res[0]-self.width)//2, (screen_res[1]-self.height)//2)
+        self.color = pygame.Color(0, 171, 102)
+        self.fill_color = pygame.Color(172, 255, 175)
+        self.transparent_color = pygame.Color(255, 0, 0)
+        self.font = pygame.font.SysFont("Georgia", 50)
+        self.surface = self.update()
+
+    def update(self):
+        surf = pygame.Surface((self.width, self.height))
+        surf.fill(self.transparent_color)
+        pygame.draw.rect(surf, self.fill_color, (0, 0, surf.width, surf.height), 0, 25)
+        pygame.draw.rect(surf, self.color, (0, 0, surf.width, surf.height), 4, 25)
+        confirmation_text = self.font.render("Pattern Exported", True, self.color)
+        text_w, text_h = self.font.size("Pattern Exported")
+        surf.blit(confirmation_text, (((self.width-text_w)//2), (self.height-text_h)//2))
+        surf.set_colorkey(self.transparent_color)
+        return surf
+
+    def draw(self, surface):
+        if self.active == True:
+            surface.blit(self.surface, self.pos)
+        else:
+            pass
 
 
 class Symbol():
@@ -455,6 +488,12 @@ class Symbols():
             symbol.draw(surface)
 
 
+def export_pattern(surface, resolution):
+    cropped_surf = pygame.Surface(resolution)
+    cropped_surf.blit(surface, (0, 0), (23, 63, resolution[0]-3, resolution[1]-3))
+    pygame.image.save(cropped_surf, "screenshot.png")
+
+
 def main():
     pygame.init()
     pygame.display.set_caption("Crochet Pattern Maker")
@@ -466,6 +505,7 @@ def main():
     buttons = ButtonBar()
     page = Page(page_size)
     symbols = Symbols(page_size)
+    export_confirmation = ExportConfirmation(False, resolution)
     
     running = True
     cooldown = 250
@@ -539,7 +579,8 @@ def main():
                 elif (x in range(970, 1050)) and (y in range(10, 50)):
                     symbols.birth_new_symbol("Tc Dec")
                 elif (x in range(1060, 1270)) and (y in range(10, 50)):
-                    pass
+                    export_pattern(screen, page_size)
+                    export_confirmation = ExportConfirmation(True, resolution)
                 for symbol in symbols.symbols:
                     if (x in range(symbol.pos[0], (symbol.pos[0])+60)
                         ) and (y in range(symbol.pos[1], (symbol.pos[1])+60)):
@@ -555,6 +596,7 @@ def main():
         buttons.draw(screen)
         page.draw(screen)
         symbols.draw(screen)
+        export_confirmation.draw(screen)
         pygame.display.flip()
         dt = clock.tick(60)
     pygame.quit()
