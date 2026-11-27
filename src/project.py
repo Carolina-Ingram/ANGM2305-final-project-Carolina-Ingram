@@ -489,12 +489,14 @@ class Symbols():
             symbol.draw(surface)
 
 
-def export_pattern(surface, resolution, count):
-    name = "pattern"
-    order = count + 1
-    ext = ".png"
-    filename = f"{name}.{order:03}{ext}"
+def export_pattern(surface, resolution):
+    order = 1
+    filename = f"pattern.{order:03}.png"
     path = os.path.join("pattern_exports", filename)
+    while os.path.exists(path) == True:
+        order += 1
+        filename = f"pattern.{order:03}.png"
+        path = os.path.join("pattern_exports", filename)
     cropped_surf = pygame.Surface(resolution)
     cropped_surf.blit(surface, (0, 0), (23, 63, resolution[0]-3, resolution[1]-3))
     pygame.image.save(cropped_surf, path)
@@ -586,9 +588,8 @@ def main():
                 elif (x in range(970, 1050)) and (y in range(10, 50)):
                     symbols.birth_new_symbol("Tc Dec")
                 elif (x in range(1060, 1270)) and (y in range(10, 50)):
-                    export_pattern(screen, page_size, count)
+                    export_pattern(screen, page_size)
                     export_confirmation = ExportConfirmation(True, resolution)
-                    count += 1
                 for symbol in symbols.symbols:
                     if (x in range(symbol.pos[0], (symbol.pos[0])+60)
                         ) and (y in range(symbol.pos[1], (symbol.pos[1])+60)):
