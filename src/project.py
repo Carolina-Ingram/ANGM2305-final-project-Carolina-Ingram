@@ -189,28 +189,63 @@ class Page():
 
 class ExportConfirmation():
 
-    def __init__(self, is_active, screen_res):
+    def __init__(self, is_active):
         self.active = is_active
-        self.screen_res = screen_res
+        self.clock = 0
         self.width = 430
-        self.height = 100
-        self.pos = ((screen_res[0]-self.width)//2, (screen_res[1]-self.height)//2)
-        self.color = pygame.Color(0, 171, 102)
-        self.fill_color = pygame.Color(172, 255, 175)
+        self.height = 180
+        self.pos = ((425, 330))
+        self.color = pygame.Color(0, 0, 0)
+        self.fill_grey = pygame.Color((200, 200, 200))
+        self.fill_green = pygame.Color(172, 255, 175)
+        self.fill_red = pygame.Color(240, 128, 128)
         self.transparent_color = pygame.Color(255, 0, 0)
-        self.font = pygame.font.SysFont("Georgia", 50)
+        self.confirm_font = pygame.font.SysFont("Georgia", 50)
+        self.button_font = pygame.font.SysFont("Georgia", 40)
         self.surface = self.update()
 
     def update(self):
         surf = pygame.Surface((self.width, self.height))
         surf.fill(self.transparent_color)
-        pygame.draw.rect(surf, self.fill_color, (0, 0, surf.width, surf.height), 0, 25)
-        pygame.draw.rect(surf, self.color, (0, 0, surf.width, surf.height), 4, 25)
-        confirmation_text = self.font.render("Pattern Exported", True, self.color)
-        text_w, text_h = self.font.size("Pattern Exported")
-        surf.blit(confirmation_text, (((self.width-text_w)//2), (self.height-text_h)//2))
+        confirm_surf = self.draw_confirmation_text()
+        surf.blit(confirm_surf, (0, 0))
+        continue_surf = self.draw_continue_box()
+        surf.blit(continue_surf, (6.5, 120))
+        shutdown_surf = self.draw_shutdown_box()
+        surf.blit(shutdown_surf, (216.5, 120))
         surf.set_colorkey(self.transparent_color)
         return surf
+
+    def draw_confirmation_text(self):
+        confirm_surf = pygame.Surface((430, 100))
+        pygame.draw.rect(confirm_surf, self.fill_grey, (0, 0, 430, 100))
+        pygame.draw.rect(confirm_surf, self.color, (0, 0, 430, 100), 4)
+        confirmation_text = self.confirm_font.render("Pattern Exported", True, self.color)
+        text_w, text_h = self.confirm_font.size("Pattern Exported")
+        confirm_surf.blit(confirmation_text, (((430-text_w)//2), (100-text_h)//2))
+        return confirm_surf
+
+    def draw_continue_box(self):
+        continue_surf = pygame.Surface((self.width, self.height))
+        continue_surf.fill(self.transparent_color)
+        pygame.draw.rect(continue_surf, self.fill_green, (0, 0, 190, 60), 0, 15)
+        pygame.draw.rect(continue_surf, self.color, (0, 0, 190, 60), 4, 15)
+        continue_text = self.button_font.render("Continue", True, self.color)
+        text_w, text_h = self.button_font.size("Continue")
+        continue_surf.blit(continue_text, (((190-text_w)//2), (60-text_h)//2))
+        continue_surf.set_colorkey(self.transparent_color)
+        return continue_surf
+
+    def draw_shutdown_box(self):
+        shutdown_surf = pygame.Surface((self.width, self.height))
+        shutdown_surf.fill(self.transparent_color)
+        pygame.draw.rect(shutdown_surf, self.fill_red, (0, 0, 207, 60), 0, 15)
+        pygame.draw.rect(shutdown_surf, self.color, (0, 0, 207, 60), 4, 15)
+        shutdown_text = self.button_font.render("Shutdown", True, self.color)
+        text_w, text_h = self.button_font.size("Shutdown")
+        shutdown_surf.blit(shutdown_text, (((207-text_w)//2), (60-text_h)//2))
+        shutdown_surf.set_colorkey(self.transparent_color)
+        return shutdown_surf
 
     def draw(self, surface):
         if self.active == True:
@@ -513,12 +548,12 @@ def main():
     buttons = ButtonBar()
     page = Page(page_size)
     symbols = Symbols(page_size)
-    export_confirmation = ExportConfirmation(False, resolution)
+    export_confirmation = ExportConfirmation(False)
     
     running = True
+    export_text = False
     cooldown = 250
     key_time = 0
-    count = 0
     while running:
         for event in pygame.event.get():
             pygame.key.set_repeat(100)
@@ -553,8 +588,6 @@ def main():
                             symbol.death = True
                             symbols.selected_symbols.remove(symbol)
                             symbols.symbols.remove(symbol)
-                            print(symbols.symbols)
-                            print(symbols.selected_symbols)
                             key_time = time_now
 
             elif event.type == pygame.MOUSEBUTTONDOWN:
@@ -589,7 +622,13 @@ def main():
                     symbols.birth_new_symbol("Tc Dec")
                 elif (x in range(1060, 1270)) and (y in range(10, 50)):
                     export_pattern(screen, page_size)
-                    export_confirmation = ExportConfirmation(True, resolution)
+                    export_confirmation = ExportConfirmation(True)
+                    export_text = True
+                elif (export_text == True) and (x in range(432, 622)) and (y in range(450, 510)):
+                    export_confirmation = ExportConfirmation(False)
+                    export_text = False
+                elif (export_text == True) and (x in range(641, 849)) and (y in range(450, 510)):
+                    running = False
                 for symbol in symbols.symbols:
                     if (x in range(symbol.pos[0], (symbol.pos[0])+60)
                         ) and (y in range(symbol.pos[1], (symbol.pos[1])+60)):
