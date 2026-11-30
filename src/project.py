@@ -523,6 +523,75 @@ class Symbols():
             symbol.draw(surface)
 
 
+class SymbolHighlight():
+
+    def __init__(self, selected_symbols):
+        self.selected_symbols = selected_symbols
+        self.least_x = 0
+        self.least_y = 0
+        self.greatest_x = 0
+        self.greatest_y = 0
+        self.pos = (0, 0)
+        self.width = 0
+        self.height = 0
+        self.color = pygame.Color(172, 255, 175)
+        self.transparent_color = pygame.Color(0, 0, 0)
+        self.surface = pygame.Surface((self.width, self.height))
+
+    def update_least_greatest(self):
+        x_values = []
+        y_values = []
+        for symbol in self.selected_symbols:
+            x_values.append(symbol.pos[0])
+            y_values.append(symbol.pos[1])
+        x_values.sort()
+        y_values.sort()
+        if len(self.selected_symbols) > 0:
+            self.least_x = x_values[0]
+            self.greatest_x = x_values[-1]
+            self.least_y = y_values[0]
+            self.greatest_y = y_values[-1]
+        else:
+            self.least_x = 0
+            self.greatest_x = 0
+            self.least_y = 0
+            self.greatest_y = 0
+        self.update_pos()
+        self.update_width()
+        self.update_height()
+        self.update_surface()
+
+    def update_pos(self):
+        x = self.least_x - 5
+        y = self.least_y - 5
+        pos = (x, y)
+        print(f"pos: {pos}")
+        self.pos = pos
+
+    def update_width(self):
+        width = ((self.greatest_x + 60) - self.least_x) + 10
+        print(f"width: {width}")
+        self.width = width
+    
+    def update_height(self):
+        height = ((self.greatest_y + 60) - self.least_y) + 10
+        print(f"height: {height}")
+        self.height = height
+
+    def update_surface(self):
+        surf = pygame.Surface((self.width, self.height))
+        surf.fill(self.transparent_color)
+        pygame.draw.rect(surf, self.color, (0, 0, self.width, self.height), 3)
+        surf.set_colorkey(self.transparent_color)
+        self.surface = surf
+
+    def draw(self, surface):
+        if len(self.selected_symbols) > 0:
+            surface.blit(self.surface, self.pos)
+        else:
+            pass
+
+
 def export_pattern(surface, resolution):
     order = 1
     filename = f"pattern.{order:03}.png"
@@ -547,6 +616,7 @@ def main():
     buttons = ButtonBar()
     page = Page(page_size)
     symbols = Symbols(page_size)
+    symbol_highlight = SymbolHighlight(symbols.selected_symbols)
     export_confirmation = ExportConfirmation(False)
     
     running = True
@@ -565,12 +635,16 @@ def main():
                 for symbol in symbols.selected_symbols:
                     if event.key == pygame.K_UP:
                         symbols.move_symbol(symbol, "up")
+                        symbol_highlight.update_least_greatest()
                     elif event.key == pygame.K_DOWN:
                         symbols.move_symbol(symbol, "down")
+                        symbol_highlight.update_least_greatest()
                     elif event.key == pygame.K_RIGHT:
                         symbols.move_symbol(symbol, "right")
+                        symbol_highlight.update_least_greatest()
                     elif event.key == pygame.K_LEFT:
                         symbols.move_symbol(symbol, "left")
+                        symbol_highlight.update_least_greatest()
                     elif event.key == pygame.K_COMMA:
                         time_now = pygame.time.get_ticks()
                         if (key_time + cooldown < time_now):
@@ -633,16 +707,16 @@ def main():
                         ) and (y in range(symbol.pos[1], (symbol.pos[1])+60)):
                         if symbol not in symbols.selected_symbols:
                             symbols.selected_symbols.append(symbol)
-                            print(symbols.symbols)
-                            print(symbols.selected_symbols)
+                            symbol_highlight.update_least_greatest()
                         else:
                             symbols.selected_symbols.remove(symbol)
-
+                            symbol_highlight.update_least_greatest()
         bg_grey = pygame.Color((200, 200, 200))          
         screen.fill(bg_grey)
         buttons.draw(screen)
         page.draw(screen)
         symbols.draw(screen)
+        symbol_highlight.draw(screen)
         export_confirmation.draw(screen)
         pygame.display.flip()
         dt = clock.tick(60)
