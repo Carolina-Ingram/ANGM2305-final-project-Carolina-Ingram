@@ -12,155 +12,38 @@ class ButtonBar():
         self.transparent_color = pygame.Color(255, 0, 0)
         self.font = pygame.font.SysFont("Georgia", 20)
         self.font_color = pygame.Color(0, 0, 0)
+        self.stored_surface = pygame.Surface((self.width, self.height))
         self.surface = self.update_surface()
 
     def update_surface(self):
         surf = pygame.Surface((self.width, self.height))
         surf.fill(self.transparent_color)
-        self._draw_ch_button(surf)
-        self._draw_sc_button(surf)
-        self._draw_scinc_button(surf)
-        self._draw_scdec_button(surf)
-        self._draw_hdc_button(surf)
-        self._draw_hdcinc_button(surf)
-        self._draw_hdcdec_button(surf)
-        self._draw_dc_button(surf)
-        self._draw_dcinc_button(surf)
-        self._draw_dcdec_button(surf)
-        self._draw_tc_button(surf)
-        self._draw_tcinc_button(surf)
-        self._draw_tcdec_button(surf)
-        self._draw_export_button(surf)
+        self._add_button(surf, "Ch", 50, 0)
+        self._add_button(surf, "Sc", 50, 60)
+        self._add_button(surf, "Sc Inc", 80, 120)
+        self._add_button(surf, "Sc Dec", 80, 210)
+        self._add_button(surf, "Hdc", 60, 300)
+        self._add_button(surf, "Hdc Inc", 90, 370)
+        self._add_button(surf, "Hdc Dec", 90, 470)
+        self._add_button(surf, "Dc", 50, 570)
+        self._add_button(surf, "Dc Inc", 80, 630)
+        self._add_button(surf, "Dc Dec", 80, 720)
+        self._add_button(surf, "Tc", 50, 810)
+        self._add_button(surf, "Tc Inc", 80, 870)
+        self._add_button(surf, "Tc Dec", 80, 960)
+        self._add_button(surf, "Export Pattern as Png", 210, 1050)
         surf.set_colorkey(self.transparent_color)
         return surf
 
-    def _draw_ch_button(self, surf):
-        ch_button = pygame.Surface((50, 40))
-        ch_button.fill(self.color)
-        pygame.draw.rect(ch_button, self.font_color, (0, 0, 50, 40), 2)
-        button_text = self.font.render("Ch", True, self.font_color)
-        text_w, text_h = self.font.size("Ch")
-        ch_button.blit(button_text, (((50-text_w)//2), (40-text_h)//2))
-        surf.blit(ch_button, ((0, 0)))
-
-    def _draw_sc_button(self, surf):
-        sc_button = pygame.Surface((50, 40))
-        sc_button.fill(self.color)
-        pygame.draw.rect(sc_button, self.font_color, (0, 0, 50, 40), 2)
-        button_text = self.font.render("Sc", True, self.font_color)
-        text_w, text_h = self.font.size("Sc")
-        sc_button.blit(button_text, (((50-text_w)//2), (40-text_h)//2))
-        surf.blit(sc_button, ((60, 0)))
-
-    def _draw_scinc_button(self, surf):
-        scinc_button = pygame.Surface((80, 40))
-        scinc_button.fill(self.color)
-        pygame.draw.rect(scinc_button, self.font_color, (0, 0, 80, 40), 2)
-        button_text = self.font.render("Sc Inc", True, self.font_color)
-        text_w, text_h = self.font.size("Sc Inc")
-        scinc_button.blit(button_text, (((80-text_w)//2), (40-text_h)//2))
-        surf.blit(scinc_button, ((120, 0)))
-
-    def _draw_scdec_button(self, surf):
-        scdec_button = pygame.Surface((80, 40))
-        scdec_button.fill(self.color)
-        pygame.draw.rect(scdec_button, self.font_color, (0, 0, 80, 40), 2)
-        button_text = self.font.render("Sc Dec", True, self.font_color)
-        text_w, text_h = self.font.size("Sc Dec")
-        scdec_button.blit(button_text, (((80-text_w)//2), (40-text_h)//2))
-        surf.blit(scdec_button, ((210, 0)))
-
-    def _draw_hdc_button(self, surf):
-        hdc_button = pygame.Surface((60, 40))
-        hdc_button.fill(self.color)
-        pygame.draw.rect(hdc_button, self.font_color, (0, 0, 60, 40), 2)
-        button_text = self.font.render("Hdc", True, self.font_color)
-        text_w, text_h = self.font.size("Hdc")
-        hdc_button.blit(button_text, (((60-text_w)//2), (40-text_h)//2))
-        surf.blit(hdc_button, ((300, 0)))
-
-    def _draw_hdcinc_button(self, surf):
-        hdcinc_button = pygame.Surface((90, 40))
-        hdcinc_button.fill(self.color)
-        pygame.draw.rect(hdcinc_button, self.font_color, (0, 0, 90, 40), 2)
-        button_text = self.font.render("Hdc Inc", True, self.font_color)
-        text_w, text_h = self.font.size("Hdc Inc")
-        hdcinc_button.blit(button_text, (((90-text_w)//2), (40-text_h)//2))
-        surf.blit(hdcinc_button, ((370, 0)))
-
-    def _draw_hdcdec_button(self, surf):
-        hdcdec_button = pygame.Surface((90, 40))
-        hdcdec_button.fill(self.color)
-        pygame.draw.rect(hdcdec_button, self.font_color, (0, 0, 90, 40), 2)
-        button_text = self.font.render("Hdc Dec", True, self.font_color)
-        text_w, text_h = self.font.size("Hdc Dec")
-        hdcdec_button.blit(button_text, (((90-text_w)//2), (40-text_h)//2))
-        surf.blit(hdcdec_button, ((470, 0)))
-
-    def _draw_dc_button(self, surf):
-        dc_button = pygame.Surface((50, 40))
-        dc_button.fill(self.color)
-        pygame.draw.rect(dc_button, self.font_color, (0, 0, 50, 40), 2)
-        button_text = self.font.render("Dc", True, self.font_color)
-        text_w, text_h = self.font.size("Dc")
-        dc_button.blit(button_text, (((50-text_w)//2), (40-text_h)//2))
-        surf.blit(dc_button, ((570, 0)))
-
-    def _draw_dcinc_button(self, surf):
-        dcinc_button = pygame.Surface((80, 40))
-        dcinc_button.fill(self.color)
-        pygame.draw.rect(dcinc_button, self.font_color, (0, 0, 80, 40), 2)
-        button_text = self.font.render("Dc Inc", True, self.font_color)
-        text_w, text_h = self.font.size("Dc Inc")
-        dcinc_button.blit(button_text, (((80-text_w)//2), (40-text_h)//2))
-        surf.blit(dcinc_button, ((630, 0)))
-
-    def _draw_dcdec_button(self, surf):
-        dcdec_button = pygame.Surface((80, 40))
-        dcdec_button.fill(self.color)
-        pygame.draw.rect(dcdec_button, self.font_color, (0, 0, 80, 40), 2)
-        button_text = self.font.render("Dc Dec", True, self.font_color)
-        text_w, text_h = self.font.size("Dc dec")
-        dcdec_button.blit(button_text, (((80-text_w)//2), (40-text_h)//2))
-        surf.blit(dcdec_button, ((720, 0)))
-
-    def _draw_tc_button(self, surf):
-        tc_button = pygame.Surface((50, 40))
-        tc_button.fill(self.color)
-        pygame.draw.rect(tc_button, self.font_color, (0, 0, 50, 40), 2)
-        button_text = self.font.render("Tc", True, self.font_color)
-        text_w, text_h = self.font.size("Tc")
-        tc_button.blit(button_text, (((50-text_w)//2), (40-text_h)//2))
-        surf.blit(tc_button, ((810, 0)))
-
-    def _draw_tcinc_button(self, surf):
-        tcinc_button = pygame.Surface((80, 40))
-        tcinc_button.fill(self.color)
-        pygame.draw.rect(tcinc_button, self.font_color, (0, 0, 80, 40), 2)
-        button_text = self.font.render("Tc Inc", True, self.font_color)
-        text_w, text_h = self.font.size("Tc Inc")
-        tcinc_button.blit(button_text, (((80-text_w)//2), (40-text_h)//2))
-        surf.blit(tcinc_button, ((870, 0)))
-
-    def _draw_tcdec_button(self, surf):
-        tcdec_button = pygame.Surface((80, 40))
-        tcdec_button.fill(self.color)
-        pygame.draw.rect(tcdec_button, self.font_color, (0, 0, 80, 40), 2)
-        button_text = self.font.render("Tc Dec", True, self.font_color)
-        text_w, text_h = self.font.size("Tc Dec")
-        tcdec_button.blit(button_text, (((80-text_w)//2), (40-text_h)//2))
-        surf.blit(tcdec_button, ((960, 0)))
-
-    def _draw_export_button(self, surf):
-        export_button = pygame.Surface((210, 40))
-        export_button.fill(self.color)
-        pygame.draw.rect(export_button, self.font_color, (0, 0, 210, 40), 2)
-        button_text = self.font.render("Export Pattern as Png", True, 
-                                       self.font_color)
-        text_w, text_h = self.font.size("Export Pattern as Png")
-        export_button.blit(button_text, (((210-text_w)//2), (40-text_h)//2))
-        surf.blit(export_button, ((1050, 0)))
-
+    def _add_button(self, surf, action, width, pos):
+        button = pygame.Surface((width, 40))
+        button.fill(self.color)
+        pygame.draw.rect(button, self.font_color, (0, 0, width, 40), 2)
+        button_text = self.font.render(action, True, self.font_color)
+        text_w, text_h = self.font.size(action)
+        button.blit(button_text, (((width-text_w)//2), (40-text_h)//2))
+        surf.blit(button, ((pos, 0)))
+        self.stored_surface = surf
 
     def draw(self, surface):
         surface.blit(self.surface, self.pos)
@@ -534,7 +417,7 @@ class SymbolHighlight():
         self.pos = (0, 0)
         self.width = 0
         self.height = 0
-        self.color = pygame.Color(172, 255, 175)
+        self.color = pygame.Color(72, 168, 96)
         self.transparent_color = pygame.Color(0, 0, 0)
         self.surface = pygame.Surface((self.width, self.height))
 
@@ -565,17 +448,14 @@ class SymbolHighlight():
         x = self.least_x - 5
         y = self.least_y - 5
         pos = (x, y)
-        print(f"pos: {pos}")
         self.pos = pos
 
     def update_width(self):
         width = ((self.greatest_x + 60) - self.least_x) + 10
-        print(f"width: {width}")
         self.width = width
     
     def update_height(self):
         height = ((self.greatest_y + 60) - self.least_y) + 10
-        print(f"height: {height}")
         self.height = height
 
     def update_surface(self):
@@ -626,6 +506,7 @@ def main():
     while running:
         for event in pygame.event.get():
             pygame.key.set_repeat(100)
+
             if event.type == pygame.QUIT:
                 running = False
     
