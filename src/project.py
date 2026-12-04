@@ -63,78 +63,12 @@ class Page():
     def update(self):
         surf = pygame.Surface((self.width, self.height))
         surf.fill(self.color)
-        pygame.draw.rect(surf, self.outline_color, (0, 0, self.width, self.height), 2)
+        pygame.draw.rect(surf, self.outline_color, (0, 0, self.width, 
+                                                    self.height), 2)
         return surf
 
     def draw(self, surface):
         surface.blit(self.surface, self.pos)
-
-
-class ExportConfirmation():
-
-    def __init__(self, is_active):
-        self.active = is_active
-        self.clock = 0
-        self.width = 430
-        self.height = 180
-        self.pos = ((425, 330))
-        self.color = pygame.Color(0, 0, 0)
-        self.fill_grey = pygame.Color((200, 200, 200))
-        self.fill_green = pygame.Color(172, 255, 175)
-        self.fill_red = pygame.Color(240, 128, 128)
-        self.transparent_color = pygame.Color(255, 0, 0)
-        self.confirm_font = pygame.font.SysFont("Georgia", 50)
-        self.button_font = pygame.font.SysFont("Georgia", 40)
-        self.surface = self.update()
-
-    def update(self):
-        surf = pygame.Surface((self.width, self.height))
-        surf.fill(self.transparent_color)
-        confirm_surf = self.draw_confirmation_text()
-        surf.blit(confirm_surf, (0, 0))
-        continue_surf = self.draw_continue_box()
-        surf.blit(continue_surf, (6.5, 120))
-        shutdown_surf = self.draw_shutdown_box()
-        surf.blit(shutdown_surf, (216.5, 120))
-        surf.set_colorkey(self.transparent_color)
-        return surf
-
-    def draw_confirmation_text(self):
-        confirm_surf = pygame.Surface((430, 100))
-        pygame.draw.rect(confirm_surf, self.fill_grey, (0, 0, 430, 100))
-        pygame.draw.rect(confirm_surf, self.color, (0, 0, 430, 100), 4)
-        confirmation_text = self.confirm_font.render("Pattern Exported", True, self.color)
-        text_w, text_h = self.confirm_font.size("Pattern Exported")
-        confirm_surf.blit(confirmation_text, (((430-text_w)//2), (100-text_h)//2))
-        return confirm_surf
-
-    def draw_continue_box(self):
-        continue_surf = pygame.Surface((self.width, self.height))
-        continue_surf.fill(self.transparent_color)
-        pygame.draw.rect(continue_surf, self.fill_green, (0, 0, 190, 60), 0, 15)
-        pygame.draw.rect(continue_surf, self.color, (0, 0, 190, 60), 4, 15)
-        continue_text = self.button_font.render("Continue", True, self.color)
-        text_w, text_h = self.button_font.size("Continue")
-        continue_surf.blit(continue_text, (((190-text_w)//2), (60-text_h)//2))
-        continue_surf.set_colorkey(self.transparent_color)
-        return continue_surf
-
-    def draw_shutdown_box(self):
-        shutdown_surf = pygame.Surface((self.width, self.height))
-        shutdown_surf.fill(self.transparent_color)
-        pygame.draw.rect(shutdown_surf, self.fill_red, (0, 0, 207, 60), 0, 15)
-        pygame.draw.rect(shutdown_surf, self.color, (0, 0, 207, 60), 4, 15)
-        shutdown_text = self.button_font.render("Shutdown", True, self.color)
-        text_w, text_h = self.button_font.size("Shutdown")
-        shutdown_surf.blit(shutdown_text, (((207-text_w)//2), (60-text_h)//2))
-        shutdown_surf.set_colorkey(self.transparent_color)
-        return shutdown_surf
-
-    def draw(self, surface):
-        if self.active == True:
-            surface.blit(self.surface, self.pos)
-        else:
-            pass
 
 
 class Symbol():
@@ -331,7 +265,8 @@ class Symbol():
         fill_color = pygame.Color(0, 0, 255)
         new_surf.fill(fill_color)
         rotated_symbol = pygame.transform.rotate(surf, self.angle)
-        rotation_pos = rotated_symbol.get_rect(center = surf.get_rect(center = center).center)
+        rotation_pos = rotated_symbol.get_rect(
+            center = surf.get_rect(center = center).center)
         new_surf.blit(rotated_symbol, rotation_pos)
         new_surf.set_colorkey(fill_color)
         self.surface = new_surf
@@ -366,7 +301,8 @@ class Symbols():
         self._update_next_symbol_pos()
 
     def _update_next_symbol_pos(self):
-        if (self._symbol_will_go_offpage_x() == True) and (self._symbol_will_go_offpage_y() == True):
+        if (self._symbol_will_go_offpage_x() == True) and (
+            self._symbol_will_go_offpage_y() == True):
             x = 40
             y = 90
             self.pos = ((x, y))
@@ -479,6 +415,132 @@ class SymbolHighlight():
             pass
 
 
+class RotateErrorMessage():
+
+    def __init__(self, is_active):
+        self.active = is_active
+        self.clock = 0
+        self.width = 360
+        self.height = 130
+        self.pos = ((460, 360))
+        self.color = pygame.Color(0, 0, 0)
+        self.fill_grey = pygame.Color((200, 200, 200))
+        self.fill_green = pygame.Color(172, 255, 175)
+        self.transparent_color = pygame.Color(255, 0, 0)
+        self.confirm_font = pygame.font.SysFont("Georgia", 20)
+        self.button_font = pygame.font.SysFont("Georgia", 20)
+        self.surface = self.update()
+
+    def update(self):
+        surf = pygame.Surface((self.width, self.height))
+        surf.fill(self.transparent_color)
+        confirm_surf = self.draw_error_text()
+        surf.blit(confirm_surf, (0, 0))
+        okay_surf = self.draw_okay_box()
+        surf.blit(okay_surf, (145, 70))
+        surf.set_colorkey(self.transparent_color)
+        return surf
+
+    def draw_error_text(self):
+        confirm_surf = pygame.Surface((360, 50))
+        pygame.draw.rect(confirm_surf, self.fill_grey, (0, 0, 360, 50))
+        pygame.draw.rect(confirm_surf, self.color, (0, 0, 360, 50), 3)
+        confirmation_text = self.confirm_font.render(
+            "Can only rotate one symbol at a time.", True, self.color)
+        text_w, text_h = self.confirm_font.size(
+            "Can only rotate one symbol at a time.")
+        confirm_surf.blit(confirmation_text, (((360-text_w)//2), 
+                                              (50-text_h)//2))
+        return confirm_surf
+
+    def draw_okay_box(self):
+        continue_surf = pygame.Surface((self.width, self.height))
+        continue_surf.fill(self.transparent_color)
+        pygame.draw.rect(continue_surf, self.fill_green, (0, 0, 70, 50), 0, 15)
+        pygame.draw.rect(continue_surf, self.color, (0, 0, 70, 50), 3, 15)
+        continue_text = self.button_font.render("Okay", True, self.color)
+        text_w, text_h = self.button_font.size("Okay")
+        continue_surf.blit(continue_text, (((70-text_w)//2), (50-text_h)//2))
+        continue_surf.set_colorkey(self.transparent_color)
+        return continue_surf
+
+    def draw(self, surface):
+        if self.active == True:
+            surface.blit(self.surface, self.pos)
+        else:
+            pass
+
+
+class ExportConfirmation():
+
+    def __init__(self, is_active):
+        self.active = is_active
+        self.clock = 0
+        self.width = 430
+        self.height = 180
+        self.pos = ((425, 330))
+        self.color = pygame.Color(0, 0, 0)
+        self.fill_grey = pygame.Color((200, 200, 200))
+        self.fill_green = pygame.Color(172, 255, 175)
+        self.fill_red = pygame.Color(240, 128, 128)
+        self.transparent_color = pygame.Color(255, 0, 0)
+        self.confirm_font = pygame.font.SysFont("Georgia", 50)
+        self.button_font = pygame.font.SysFont("Georgia", 40)
+        self.surface = self.update()
+
+    def update(self):
+        surf = pygame.Surface((self.width, self.height))
+        surf.fill(self.transparent_color)
+        confirm_surf = self.draw_confirmation_text()
+        surf.blit(confirm_surf, (0, 0))
+        continue_surf = self.draw_continue_box()
+        surf.blit(continue_surf, (6.5, 120))
+        shutdown_surf = self.draw_shutdown_box()
+        surf.blit(shutdown_surf, (216.5, 120))
+        surf.set_colorkey(self.transparent_color)
+        return surf
+
+    def draw_confirmation_text(self):
+        confirm_surf = pygame.Surface((430, 100))
+        pygame.draw.rect(confirm_surf, self.fill_grey, (0, 0, 430, 100))
+        pygame.draw.rect(confirm_surf, self.color, (0, 0, 430, 100), 4)
+        confirmation_text = self.confirm_font.render(
+            "Pattern Exported", True, self.color)
+        text_w, text_h = self.confirm_font.size("Pattern Exported")
+        confirm_surf.blit(confirmation_text, (((430-text_w)//2), 
+                                              (100-text_h)//2))
+        return confirm_surf
+
+    def draw_continue_box(self):
+        continue_surf = pygame.Surface((self.width, self.height))
+        continue_surf.fill(self.transparent_color)
+        pygame.draw.rect(continue_surf, self.fill_green, 
+                         (0, 0, 190, 60), 0, 15)
+        pygame.draw.rect(continue_surf, self.color, (0, 0, 190, 60), 4, 15)
+        continue_text = self.button_font.render("Continue", True, self.color)
+        text_w, text_h = self.button_font.size("Continue")
+        continue_surf.blit(continue_text, (((190-text_w)//2), (60-text_h)//2))
+        continue_surf.set_colorkey(self.transparent_color)
+        return continue_surf
+
+    def draw_shutdown_box(self):
+        shutdown_surf = pygame.Surface((self.width, self.height))
+        shutdown_surf.fill(self.transparent_color)
+        pygame.draw.rect(shutdown_surf, self.fill_red, (0, 0, 207, 60), 0, 15)
+        pygame.draw.rect(shutdown_surf, self.color, (0, 0, 207, 60), 4, 15)
+        shutdown_text = self.button_font.render("Shutdown", True, self.color)
+        text_w, text_h = self.button_font.size("Shutdown")
+        shutdown_surf.blit(shutdown_text, (((207-text_w)//2), (60-text_h)//2))
+        shutdown_surf.set_colorkey(self.transparent_color)
+        return shutdown_surf
+
+    def draw(self, surface):
+        if self.active == True:
+            surface.blit(self.surface, self.pos)
+        else:
+            pass
+
+
 def export_pattern(surface, resolution):
     order = 1
     filename = f"pattern.{order:03}.png"
@@ -488,7 +550,8 @@ def export_pattern(surface, resolution):
         filename = f"pattern.{order:03}.png"
         path = os.path.join("pattern_exports", filename)
     cropped_surf = pygame.Surface(resolution)
-    cropped_surf.blit(surface, (0, 0), (23, 63, resolution[0]-3, resolution[1]-3))
+    cropped_surf.blit(surface, (0, 0), (23, 63, resolution[0]-3, 
+                                        resolution[1]-3))
     pygame.image.save(cropped_surf, path)
 
 
@@ -505,14 +568,15 @@ def main():
     symbols = Symbols(page_size)
     symbol_highlight = SymbolHighlight(symbols.selected_symbols)
     export_confirmation = ExportConfirmation(False)
-    
+    rotate_error = RotateErrorMessage(False)
+
+
     running = True
-    export_text = False
     cooldown = 250
     key_time = 0
     while running:
         for event in pygame.event.get():
-            pygame.key.set_repeat(100)
+            pygame.key.set_repeat(60)
 
             if event.type == pygame.QUIT:
                 running = False
@@ -535,12 +599,20 @@ def main():
                         symbol_highlight.update_least_greatest()
                     elif event.key == pygame.K_COMMA:
                         time_now = pygame.time.get_ticks()
-                        if (key_time + cooldown < time_now):
+                        if (key_time + cooldown < time_now) and (len(
+                            symbols.selected_symbols) > 1):
+                            rotate_error = RotateErrorMessage(True)
+                        elif (key_time + cooldown < time_now) and (len(
+                            symbols.selected_symbols) == 1):
                             symbols.rotate_symbol(symbol, "counter clockwise")
                             key_time = time_now
                     elif event.key == pygame.K_PERIOD:
                         time_now = pygame.time.get_ticks()
-                        if (key_time + cooldown < time_now):
+                        if (key_time + cooldown < time_now) and (len(
+                            symbols.selected_symbols) > 1):
+                            rotate_error = RotateErrorMessage(True)
+                        elif (key_time + cooldown < time_now) and (len(
+                            symbols.selected_symbols) == 1):
                             symbols.rotate_symbol(symbol, "clockwise")
                             key_time = time_now
                     elif event.key == pygame.K_BACKSPACE:
@@ -586,12 +658,15 @@ def main():
                 elif (x in range(1140, 1270)) and (y in range(10, 50)):
                     export_pattern(screen, page_size)
                     export_confirmation = ExportConfirmation(True)
-                    export_text = True
-                elif (export_text == True) and (x in range(432, 622)) and (y in range(450, 510)):
+                elif (export_confirmation.active == True) and (
+                    x in range(432, 622)) and (y in range(450, 510)):
                     export_confirmation = ExportConfirmation(False)
-                    export_text = False
-                elif (export_text == True) and (x in range(641, 849)) and (y in range(450, 510)):
+                elif (export_confirmation.active == True) and (
+                    x in range(641, 849)) and (y in range(450, 510)):
                     running = False
+                elif (rotate_error.active == True) and (
+                    x in range(605, 675)) and (y in range(430, 480)):
+                    rotate_error = RotateErrorMessage(False)
                 for symbol in symbols.symbols:
                     if (x in range(symbol.pos[0], (symbol.pos[0])+60)
                         ) and (y in range(symbol.pos[1], (symbol.pos[1])+60)):
@@ -601,6 +676,8 @@ def main():
                         else:
                             symbols.selected_symbols.remove(symbol)
                             symbol_highlight.update_least_greatest()
+
+        
         bg_grey = pygame.Color((200, 200, 200))          
         screen.fill(bg_grey)
         buttons.draw(screen)
@@ -608,6 +685,7 @@ def main():
         symbols.draw(screen)
         symbol_highlight.draw(screen)
         export_confirmation.draw(screen)
+        rotate_error.draw(screen)
         pygame.display.flip()
         dt = clock.tick(60)
     pygame.quit()
