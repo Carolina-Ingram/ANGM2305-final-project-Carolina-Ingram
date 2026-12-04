@@ -56,5 +56,5 @@ I referenced [root.py by Podshot on GitHub](https://github.com/Podshot/MCEdit-Un
 
 I referenced the [python documentation](https://docs.python.org/3/library/os.path.html#module-os.path) to check if exported patterns already exist using os.path.exists.
 
-### Symbol Highlight, Rotate Error Message, and Export Confirmation
-I referenced the [shades of green](https://www.artcraftblend.com/blogs/colors/shades-of-green) and [shades of red](https://www.artcraftblend.com/blogs/colors/shades-of-red) pages on artcraftblend.com to get the rgb values for the green and red used on the symbol highlight box, rotate error okay button, export continue button, and export shutdown button.
+### Symbol Highlight, Error Message, and Export Confirmation
+I referenced the [shades of green](https://www.artcraftblend.com/blogs/colors/shades-of-green) and [shades of red](https://www.artcraftblend.com/blogs/colors/shades-of-red) pages on artcraftblend.com to get the rgb values for the green and red used on the symbol highlight box, error message okay button, export continue button, and export shutdown button.

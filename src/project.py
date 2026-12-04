@@ -415,10 +415,11 @@ class SymbolHighlight():
             pass
 
 
-class RotateErrorMessage():
+class ErrorMessage():
 
-    def __init__(self, is_active):
+    def __init__(self, is_active, error):
         self.active = is_active
+        self.error = error
         self.clock = 0
         self.width = 360
         self.height = 130
@@ -446,9 +447,9 @@ class RotateErrorMessage():
         pygame.draw.rect(confirm_surf, self.fill_grey, (0, 0, 360, 50))
         pygame.draw.rect(confirm_surf, self.color, (0, 0, 360, 50), 3)
         confirmation_text = self.confirm_font.render(
-            "Can only rotate one symbol at a time.", True, self.color)
+            self.error, True, self.color)
         text_w, text_h = self.confirm_font.size(
-            "Can only rotate one symbol at a time.")
+            self.error)
         confirm_surf.blit(confirmation_text, (((360-text_w)//2), 
                                               (50-text_h)//2))
         return confirm_surf
@@ -543,11 +544,11 @@ class ExportConfirmation():
 
 def export_pattern(surface, resolution):
     order = 1
-    filename = f"pattern.{order:03}.png"
+    filename = f"pattern_{order:03}.png"
     path = os.path.join("pattern_exports", filename)
     while os.path.exists(path) == True:
         order += 1
-        filename = f"pattern.{order:03}.png"
+        filename = f"pattern_{order:03}.png"
         path = os.path.join("pattern_exports", filename)
     cropped_surf = pygame.Surface(resolution)
     cropped_surf.blit(surface, (0, 0), (23, 63, resolution[0]-3, 
@@ -568,7 +569,10 @@ def main():
     symbols = Symbols(page_size)
     symbol_highlight = SymbolHighlight(symbols.selected_symbols)
     export_confirmation = ExportConfirmation(False)
-    rotate_error = RotateErrorMessage(False)
+    rotate_error = ErrorMessage(False, 
+                                      "Can only rotate one symbol at a time.")
+    export_error = ErrorMessage(False, 
+                                      "Unselect symbols to export pattern.")
 
 
     running = True
@@ -601,7 +605,8 @@ def main():
                         time_now = pygame.time.get_ticks()
                         if (key_time + cooldown < time_now) and (len(
                             symbols.selected_symbols) > 1):
-                            rotate_error = RotateErrorMessage(True)
+                            rotate_error = ErrorMessage(
+                                True, "Can only rotate one symbol at a time.")
                         elif (key_time + cooldown < time_now) and (len(
                             symbols.selected_symbols) == 1):
                             symbols.rotate_symbol(symbol, "counter clockwise")
@@ -610,7 +615,8 @@ def main():
                         time_now = pygame.time.get_ticks()
                         if (key_time + cooldown < time_now) and (len(
                             symbols.selected_symbols) > 1):
-                            rotate_error = RotateErrorMessage(True)
+                            rotate_error = ErrorMessage(
+                                True, "Can only rotate one symbol at a time.")
                         elif (key_time + cooldown < time_now) and (len(
                             symbols.selected_symbols) == 1):
                             symbols.rotate_symbol(symbol, "clockwise")
@@ -655,7 +661,12 @@ def main():
                     symbols.birth_new_symbol("Tc Dec")
                 elif (x in range(1060, 1120)) and (y in range(10, 50)):
                     symbols.birth_new_symbol("Sl St")
-                elif (x in range(1140, 1270)) and (y in range(10, 50)):
+                elif (len(symbols.selected_symbols) > 0) and (
+                    x in range(1140, 1270)) and (y in range(10, 50)):
+                    export_error = ErrorMessage(True, 
+                                      "Unselect symbols to export pattern.")
+                elif (len(symbols.selected_symbols) == 0) and (
+                    x in range(1140, 1270)) and (y in range(10, 50)):
                     export_pattern(screen, page_size)
                     export_confirmation = ExportConfirmation(True)
                 elif (export_confirmation.active == True) and (
@@ -664,9 +675,13 @@ def main():
                 elif (export_confirmation.active == True) and (
                     x in range(641, 849)) and (y in range(450, 510)):
                     running = False
-                elif (rotate_error.active == True) and (
-                    x in range(605, 675)) and (y in range(430, 480)):
-                    rotate_error = RotateErrorMessage(False)
+                elif ((rotate_error.active == True) or (
+                    export_error.active == True)) and (
+                        x in range(605, 675)) and (y in range(430, 480)):
+                    rotate_error = ErrorMessage(
+                        False, "Can only rotate one symbol at a time.")
+                    export_error = ErrorMessage(
+                        False, "Unselect symbols to export pattern.")
                 for symbol in symbols.symbols:
                     if (x in range(symbol.pos[0], (symbol.pos[0])+60)
                         ) and (y in range(symbol.pos[1], (symbol.pos[1])+60)):
@@ -686,6 +701,7 @@ def main():
         symbol_highlight.draw(screen)
         export_confirmation.draw(screen)
         rotate_error.draw(screen)
+        export_error.draw(screen)
         pygame.display.flip()
         dt = clock.tick(60)
     pygame.quit()
