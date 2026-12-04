@@ -19,7 +19,7 @@ I referenced the [Issue 2380 GitHub page](https://github.com/pygame-community/py
 - toggle between minimized window and fullscreen before deciding to remove this feature
 
 ### Crochet Symbols
-I referenced [crochetkim.com](https://crochetkim.com/crochet-symbols-charts/) to create drawing instructions for ch, sc, hdc, dc, and tr symbols and [crochetpedia.com](https://crochetpedia.com/crochet-chart-symbols/) to create drawing instructions for inc and dec symbols.
+I referenced [crochetkim.com](https://crochetkim.com/crochet-symbols-charts/) to create drawing instructions for ch, sc, hdc, dc, and tr symbols and [crochetpedia.com](https://crochetpedia.com/crochet-chart-symbols/) to create drawing instructions for inc, dec, and sl st symbols.
 
 ### Adding a Border to a Rectangle
 I referenced [ui.py by FreqShow on GitHub](https://github.com/adafruit/FreqShow/blob/53c517eba98ab11b2d119d9e5b366aba9630e432/ui.py#L103) to create a filled rectangle with a border. 

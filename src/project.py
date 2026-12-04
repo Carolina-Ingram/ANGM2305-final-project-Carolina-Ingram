@@ -31,7 +31,8 @@ class ButtonBar():
         self._add_button(surf, "Tc", 50, 810)
         self._add_button(surf, "Tc Inc", 80, 870)
         self._add_button(surf, "Tc Dec", 80, 960)
-        self._add_button(surf, "Export Pattern as Png", 210, 1050)
+        self._add_button(surf, "Sl St", 70, 1050)
+        self._add_button(surf, "Export Png", 130, 1130)
         surf.set_colorkey(self.transparent_color)
         return surf
 
@@ -188,6 +189,8 @@ class Symbol():
             self._draw_dcdec(surf, w, h)
         elif stitch == "Tc Dec":
             self._draw_tcdec(surf, w, h)
+        elif stitch == "Sl St":
+            self._draw_slst(surf, w, h)
         return surf
 
     def _draw_ch(self, surf, w, h):
@@ -316,6 +319,10 @@ class Symbol():
                          (w-(w//3)+(w//18), h-(h//3)), 3)
         pygame.draw.line(surf, self.color, (w//2, (h//3)+(h//9)), 
                          (w-(w//3)+(w//18), h-(h//3)-(h//9)), 3)
+        return surf
+
+    def _draw_slst(self, surf, w, h):
+        pygame.draw.circle(surf, self.color, (w//2, h-(h//12)), 5)
         return surf
 
     def _rotate_symbol(self, surf, direction, center):
@@ -574,7 +581,9 @@ def main():
                     symbols.birth_new_symbol("Tc Inc")
                 elif (x in range(970, 1050)) and (y in range(10, 50)):
                     symbols.birth_new_symbol("Tc Dec")
-                elif (x in range(1060, 1270)) and (y in range(10, 50)):
+                elif (x in range(1060, 1120)) and (y in range(10, 50)):
+                    symbols.birth_new_symbol("Sl St")
+                elif (x in range(1140, 1270)) and (y in range(10, 50)):
                     export_pattern(screen, page_size)
                     export_confirmation = ExportConfirmation(True)
                     export_text = True
