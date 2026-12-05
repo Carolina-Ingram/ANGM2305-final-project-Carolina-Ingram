@@ -617,6 +617,8 @@ def main():
                                       "Can only rotate one symbol at a time.")
     export_error = ErrorMessage(False, 
                                       "Unselect symbols to export pattern.")
+    outofbounds_error = ErrorMessage(False, 
+                                      "Can't move symbols off the page.")
 
 
     running = True
@@ -633,18 +635,42 @@ def main():
                 if event.key == pygame.K_ESCAPE:
                     running = False
                 for symbol in symbols.selected_symbols:
-                    if event.key == pygame.K_UP:
+                    if event.key == pygame.K_UP and ((
+                        symbol_highlight.pos[1] - 5) >= 60):
                         symbols.move_symbol(symbol, "up")
                         symbol_highlight.update_least_greatest()
-                    elif event.key == pygame.K_DOWN:
+                    elif event.key == pygame.K_UP and ((
+                        symbol_highlight.pos[1] - 5) < 60):
+                        outofbounds_error = outofbounds_error = ErrorMessage(
+                            True, "Can't move symbols off the page.")
+                    elif event.key == pygame.K_DOWN and ((
+                        symbol_highlight.pos[1] + symbol_highlight.height + 5)
+                        <= 750):
                         symbols.move_symbol(symbol, "down")
                         symbol_highlight.update_least_greatest()
-                    elif event.key == pygame.K_RIGHT:
+                    elif event.key == pygame.K_DOWN and ((
+                        symbol_highlight.pos[1] + symbol_highlight.height + 5)
+                        > 750):
+                        outofbounds_error = outofbounds_error = ErrorMessage(
+                            True, "Can't move symbols off the page.")
+                    elif event.key == pygame.K_RIGHT and ((
+                        symbol_highlight.pos[0] + symbol_highlight.width + 5)
+                        <= 1260):
                         symbols.move_symbol(symbol, "right")
                         symbol_highlight.update_least_greatest()
-                    elif event.key == pygame.K_LEFT:
+                    elif event.key == pygame.K_RIGHT and ((
+                        symbol_highlight.pos[0] + symbol_highlight.width + 5)
+                        > 1260):
+                        outofbounds_error = outofbounds_error = ErrorMessage(
+                            True, "Can't move symbols off the page.")
+                    elif event.key == pygame.K_LEFT and ((
+                        symbol_highlight.pos[0] - 5) >= 20):
                         symbols.move_symbol(symbol, "left")
                         symbol_highlight.update_least_greatest()
+                    elif event.key == pygame.K_LEFT and ((
+                        symbol_highlight.pos[0] -5) < 20):
+                        outofbounds_error = outofbounds_error = ErrorMessage(
+                            True, "Can't move symbols off the page.")
                     elif event.key == pygame.K_COMMA:
                         time_now = pygame.time.get_ticks()
                         if (key_time + cooldown < time_now) and (len(
@@ -720,12 +746,15 @@ def main():
                     x in range(641, 849)) and (y in range(450, 510)):
                     running = False
                 elif ((rotate_error.active == True) or (
-                    export_error.active == True)) and (
-                        x in range(605, 675)) and (y in range(430, 480)):
+                    export_error.active == True) or (
+                        outofbounds_error.active == True)) and (
+                            x in range(605, 675)) and (y in range(430, 480)):
                     rotate_error = ErrorMessage(
                         False, "Can only rotate one symbol at a time.")
                     export_error = ErrorMessage(
                         False, "Unselect symbols to export pattern.")
+                    outofbounds_error = ErrorMessage(
+                        False, "Can't move symbols off the page.")
                 for symbol in symbols.symbols:
                     if (x in range(symbol.pos[0], (symbol.pos[0])+60)
                         ) and (y in range(symbol.pos[1], (symbol.pos[1])+60)):
@@ -747,6 +776,7 @@ def main():
         export_confirmation.draw(screen)
         rotate_error.draw(screen)
         export_error.draw(screen)
+        outofbounds_error.draw(screen)
         pygame.display.flip()
         dt = clock.tick(60)
     pygame.quit()
