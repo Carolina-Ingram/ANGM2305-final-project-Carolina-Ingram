@@ -310,10 +310,11 @@ class Symbol():
         center = ((w//2, h//2))
         surf.fill(pygame.Color(255, 255, 255))
         self._draw_symbol(surf, stitch, w, h)
+        surf.set_colorkey((255, 255, 255))
         self.stored_surface = surf
         if direction != "none":
             self._rotate_symbol(self.stored_surface, direction, center)
-        surf.set_colorkey((255, 255, 255), 0)
+        surf.set_colorkey((255, 255, 255))
         return surf
 
     def _draw_symbol(self, surf, stitch, w, h):
