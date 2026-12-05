@@ -517,7 +517,7 @@ class ErrorMessage():
 
 class ExportConfirmation():
 
-    def __init__(self, is_active):
+    def __init__(self, is_active, filename):
         self.active = is_active
         self.clock = 0
         self.width = 430
@@ -528,8 +528,9 @@ class ExportConfirmation():
         self.fill_green = pygame.Color(172, 255, 175)
         self.fill_red = pygame.Color(240, 128, 128)
         self.transparent_color = pygame.Color(255, 0, 0)
-        self.confirm_font = pygame.font.SysFont("Georgia", 50)
+        self.confirm_font = pygame.font.SysFont("Georgia", 30)
         self.button_font = pygame.font.SysFont("Georgia", 40)
+        self.filename = filename
         self.surface = self.update()
 
     def update(self):
@@ -549,8 +550,8 @@ class ExportConfirmation():
         pygame.draw.rect(confirm_surf, self.fill_grey, (0, 0, 430, 100))
         pygame.draw.rect(confirm_surf, self.color, (0, 0, 430, 100), 4)
         confirmation_text = self.confirm_font.render(
-            "Pattern Exported", True, self.color)
-        text_w, text_h = self.confirm_font.size("Pattern Exported")
+            f"{self.filename} Exported", True, self.color)
+        text_w, text_h = self.confirm_font.size(f"{self.filename} Exported")
         confirm_surf.blit(confirmation_text, (((430-text_w)//2), 
                                               (100-text_h)//2))
         return confirm_surf
@@ -597,6 +598,7 @@ def export_pattern(surface, resolution):
     cropped_surf.blit(surface, (0, 0), (23, 63, resolution[0]-3, 
                                         resolution[1]-3))
     pygame.image.save(cropped_surf, path)
+    return filename
 
 
 def main():
@@ -612,7 +614,7 @@ def main():
     symbols = Symbols(page_size)
     symbol_highlight = SymbolHighlight(symbols.selected_symbols)
     edit_instructions = EditInstructions(symbols.selected_symbols)
-    export_confirmation = ExportConfirmation(False)
+    export_confirmation = ExportConfirmation(False, filename="Pattern")
     rotate_error = ErrorMessage(False, 
                                       "Can only rotate one symbol at a time.")
     export_error = ErrorMessage(False, 
@@ -737,11 +739,12 @@ def main():
                                       "Unselect symbols to export pattern.")
                 elif (len(symbols.selected_symbols) == 0) and (
                     x in range(1140, 1270)) and (y in range(10, 50)):
-                    export_pattern(screen, page_size)
-                    export_confirmation = ExportConfirmation(True)
+                    filename = export_pattern(screen, page_size)
+                    export_confirmation = ExportConfirmation(True, filename)
                 elif (export_confirmation.active == True) and (
                     x in range(432, 622)) and (y in range(450, 510)):
-                    export_confirmation = ExportConfirmation(False)
+                    export_confirmation = ExportConfirmation(
+                        False, filename="Pattern")
                 elif (export_confirmation.active == True) and (
                     x in range(641, 849)) and (y in range(450, 510)):
                     running = False
