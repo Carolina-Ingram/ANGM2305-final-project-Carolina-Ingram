@@ -291,7 +291,7 @@ class Symbols():
     def __init__(self, page_res):
         self.page_res = page_res
         self.size = 60
-        self.pos = ((40, 90))
+        self.pos = ((40, 80))
         self.symbols = []
         self.selected_symbols = []
 
@@ -304,7 +304,7 @@ class Symbols():
         if (self._symbol_will_go_offpage_x() == True) and (
             self._symbol_will_go_offpage_y() == True):
             x = 40
-            y = 90
+            y = 80
             self.pos = ((x, y))
         elif self._symbol_will_go_offpage_x() == True:
             x = 40
@@ -414,6 +414,49 @@ class SymbolHighlight():
         else:
             pass
 
+
+class EditInstructions():
+
+    def __init__(self, selected_symbols):
+        self.selected_symbols = selected_symbols
+        self.pos = (20, 750)
+        self.width = 1240
+        self.height = 30
+        self.fill_color = pygame.Color(172, 225, 175)
+        self.color = pygame.Color(0, 0, 0)
+        self.font = pygame.font.SysFont("Georgia", 15)
+        self.surface = self.update_surface()
+
+    def update_surface(self):
+        surf = pygame.Surface((self.width, self.height))
+        surf.fill(self.fill_color)
+        pygame.draw.rect(surf, self.color, (0, 0, self.width, self.height), 2)
+        move = self.font.render(
+            "- use arrow keys on keyboard to move symbol(s)", True, self.color)
+        move_w, move_h = self.font.size(
+            "- use arrow keys on keyboard to move symbol(s)")
+        surf.blit(move, (20, (self.height-move_h)//2))
+        rotate_clockwise = self.font.render(
+            "- use period/greater than key to rotate symbol clockwise",
+            True, self.color)
+        rotate_clockwise_w, rotate_clockwise_h = self.font.size(
+            " - use period/greater than key to rotate symbol clockwise")
+        surf.blit(rotate_clockwise, (386, (self.height-rotate_clockwise_h)//2))
+        rotate_counterclockwise = self.font.render(
+            "- use comma/less than key to rotate symbol counter clockwise",
+            True, self.color)
+        rotate_counterclockwise_w, rotate_counterclockwise_h = self.font.size( 
+            " - use comma/less than key to rotate symbol counter clockwise")
+        surf.blit(rotate_counterclockwise,
+                  (809, (self.height-rotate_counterclockwise_h)//2))
+        return surf
+
+    def draw(self, surface):
+        if len(self.selected_symbols) == 0:
+            pass
+        elif len(self.selected_symbols) > 0:
+            surface.blit(self.surface, self.pos)
+        
 
 class ErrorMessage():
 
@@ -568,6 +611,7 @@ def main():
     page = Page(page_size)
     symbols = Symbols(page_size)
     symbol_highlight = SymbolHighlight(symbols.selected_symbols)
+    edit_instructions = EditInstructions(symbols.selected_symbols)
     export_confirmation = ExportConfirmation(False)
     rotate_error = ErrorMessage(False, 
                                       "Can only rotate one symbol at a time.")
@@ -699,6 +743,7 @@ def main():
         page.draw(screen)
         symbols.draw(screen)
         symbol_highlight.draw(screen)
+        edit_instructions.draw(screen)
         export_confirmation.draw(screen)
         rotate_error.draw(screen)
         export_error.draw(screen)
