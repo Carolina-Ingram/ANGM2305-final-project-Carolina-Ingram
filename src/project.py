@@ -592,8 +592,11 @@ def export_pattern(surface, resolution):
     path = os.path.join("pattern_exports", filename)
     while os.path.exists(path) == True:
         order += 1
-        filename = f"pattern_{order:03}.png"
-        path = os.path.join("pattern_exports", filename)
+        if order == 1000:
+            return "too many files"
+        else:
+            filename = f"pattern_{order:03}.png"
+            path = os.path.join("pattern_exports", filename)
     cropped_surf = pygame.Surface(resolution)
     cropped_surf.blit(surface, (0, 0), (23, 63, resolution[0]-3, 
                                         resolution[1]-3))
@@ -621,6 +624,7 @@ def main():
                                       "Unselect symbols to export pattern.")
     outofbounds_error = ErrorMessage(False, 
                                       "Can't move symbols off the page.")
+    filename_error = ErrorMessage(False, "Too many files to export pattern.")
 
 
     running = True
@@ -740,7 +744,12 @@ def main():
                 elif (len(symbols.selected_symbols) == 0) and (
                     x in range(1140, 1270)) and (y in range(10, 50)):
                     filename = export_pattern(screen, page_size)
-                    export_confirmation = ExportConfirmation(True, filename)
+                    if filename == "too many files":
+                        filename_error = ErrorMessage(
+                            True, "Too many files to export pattern.")
+                    else:
+                        export_confirmation = ExportConfirmation(
+                            True, filename)
                 elif (export_confirmation.active == True) and (
                     x in range(432, 622)) and (y in range(450, 510)):
                     export_confirmation = ExportConfirmation(
@@ -750,14 +759,18 @@ def main():
                     running = False
                 elif ((rotate_error.active == True) or (
                     export_error.active == True) or (
-                        outofbounds_error.active == True)) and (
-                            x in range(605, 675)) and (y in range(430, 480)):
+                        outofbounds_error.active == True) or (
+                            filename_error.active == True)) and (
+                                x in range(605, 675)) and (
+                                    y in range(430, 480)):
                     rotate_error = ErrorMessage(
                         False, "Can only rotate one symbol at a time.")
                     export_error = ErrorMessage(
                         False, "Unselect symbols to export pattern.")
                     outofbounds_error = ErrorMessage(
                         False, "Can't move symbols off the page.")
+                    filename_error = ErrorMessage(
+                        False, "Too many files to export pattern.")
                 for symbol in symbols.symbols:
                     if (x in range(symbol.pos[0], (symbol.pos[0])+60)
                         ) and (y in range(symbol.pos[1], (symbol.pos[1])+60)):
@@ -780,6 +793,7 @@ def main():
         rotate_error.draw(screen)
         export_error.draw(screen)
         outofbounds_error.draw(screen)
+        filename_error.draw(screen)
         pygame.display.flip()
         dt = clock.tick(60)
     pygame.quit()
