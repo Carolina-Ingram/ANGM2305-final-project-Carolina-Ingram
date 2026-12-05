@@ -7,7 +7,21 @@ Demo Video: <URL>
 GitHub Repo: <https://github.com/Carolina-Ingram/ANGM2305-final-project-Carolina-Ingram.git>
 
 ## Description
-Description
+### What My Project Is:
+My "Crochet Pattern Maker" program is a simple drawing program where users can add, move, and rotate crochet symbols on a drawing page and export the page as a png file to create their own custom crochet pattern.
+
+### How My Project Works:
+There’s a bar at the top of the program with 15 buttons, 14 stitch buttons and 1 export button. When clicked with the mouse, each stitch button (Ch, Sc, Sc Inc, Sc Dec, Hdc, Hdc Inc, Hdc Dec, Dc, Dc Inc, Dc Dec, Tc, Tc Inc, Tc Dec, and Sl St) draws the appropriate stitch symbol (chain, single crochet, single crochet increase, single crochet decrease, half double crochet, half double crochet increase, half double crochet decrease, treble crochet, treble crochet increase, treble crochet decrease, and slip stitch) on the page like a text program. 20 symbols are drawn in a row starting at the top left corner and ending at the top right corner. The rest of the rows are drawn the same way below their preceding row. Once the whole page is filled, the process restarts. 
+
+The user can click a symbol with the mouse to select and deselect it. A green box will appear around all selected symbols to indicate that they’re selected. The user can move a single or group of selected symbols using their keyboard arrow keys, tapping them to move the symbol(s) 5 pixels at a time or holding them to move the symbol(s) quicker. If the user tries to move the symbols off the page, an error message will appear telling them why they can’t move the symbol further. The user can rotate a single selected symbol by tapping or holding the comma or period keys. The period key rotates the symbol 22.5° clockwise while the comma key rotates the symbol 22.5° counter clockwise. If the user attempts to rotate multiple symbols at once, an error message will appear telling them that they can only rotate one symbol at a time. The user can also delete symbols by selecting them and tapping or holding the backspace button.
+
+Once the user is done with their pattern, they can click the export button in the top right corner of the program to export the page as a png. If the user tries to export with symbols selected, an error message will appear telling them to deselect the symbols first. The png files are saved in the pattern_exports folder inside the src folder and named “pattern_###.” In order to prevent existing png files from being written over, the program searches for existing png files inside the pattern_exports folder until it reaches a filename that does not already exist. If pattern_001.png through pattern_999.png already exist inside the patterns_exports folder, an error message will appear telling the user that too many files exist to export the pattern. If and when the pattern is exported, a confirmation message will appear with the option to either continue editing or end the program. The program can also be ended by pressing the escape key.
+
+### Design Considerations:
+I decided to keep the program’s design simple to make ample room for the page. I added colors to the symbol highlight function and message prompts to clearly highlight which symbols the user can edit, how the user can edit them, and where user engagement is needed. I also added message prompts and instructions to help the user understand how to use the program.
+
+### Future Areas of Improvement:
+I would like to add a color change function where users can change the color of selected symbols, so users can color code their rows. I added just the basic stitches, so adding more stitches could make the program more useful. Because the user is expected to populate and arrange a couple symbols at a time, I would also like to update the symbol drawing feature to detect when the user has arranged the symbols. That way, when the user populates more symbols, they're drawn in the top left corner instead of continuing from where the last symbol was drawn. The user’s experience would also likely be better if the symbols could be moved and rotated using the mouse as well. It would also be useful to expand the grouping feature to allow the user to rotate and delete more than one symbol at a time. Finally, it would be helpful to allow the user to choose their own file name, so they don’t have to change it after exporting if they don’t like the default name.
 
 ## Research and References
 ### Pygame Documentation
