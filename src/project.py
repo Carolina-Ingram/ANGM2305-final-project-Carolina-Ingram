@@ -2,6 +2,219 @@ import os
 import pygame
 
 
+def main():
+    pygame.init()
+    pygame.display.set_caption("Crochet Pattern Maker")
+    clock = pygame.time.Clock()
+    dt = 0
+    resolution = (1280, 800)
+    page_size = (1240, 720)
+    screen = pygame.display.set_mode(resolution, flags=pygame.FULLSCREEN)
+    buttons = ButtonBar()
+    page = Page(page_size)
+    symbols = Symbols(page_size)
+    symbol_highlight = SymbolHighlight(symbols.selected_symbols)
+    edit_instructions = EditInstructions(symbols.selected_symbols)
+    outofbounds_error = ErrorMessage(False, 
+                                      "Can't move symbols off the page.")
+    rotate_error = ErrorMessage(False, 
+                                      "Can only rotate one symbol at a time.")
+    export_error = ErrorMessage(False, 
+                                      "Unselect symbols to export pattern.")
+    filename_error = ErrorMessage(False, "Too many files to export pattern.")
+    export_confirmation = ExportConfirmation(False, filename="Pattern")
+
+
+    running = True
+    cooldown = 250
+    key_time = 0
+    while running:
+        for event in pygame.event.get():
+            pygame.key.set_repeat(60)
+
+            if event.type == pygame.QUIT:
+                running = False
+    
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    running = False
+                for symbol in symbols.selected_symbols:
+                    if event.key == pygame.K_UP and ((
+                        symbol_highlight.pos[1] - 5) >= 60):
+                        symbols.move_symbol(symbol, "up")
+                        symbol_highlight.update_least_greatest()
+                    elif event.key == pygame.K_UP and ((
+                        symbol_highlight.pos[1] - 5) < 60):
+                        outofbounds_error = outofbounds_error = ErrorMessage(
+                            True, "Can't move symbols off the page.")
+                    elif event.key == pygame.K_DOWN and ((
+                        symbol_highlight.pos[1] + symbol_highlight.height + 5)
+                        <= 750):
+                        symbols.move_symbol(symbol, "down")
+                        symbol_highlight.update_least_greatest()
+                    elif event.key == pygame.K_DOWN and ((
+                        symbol_highlight.pos[1] + symbol_highlight.height + 5)
+                        > 750):
+                        outofbounds_error = outofbounds_error = ErrorMessage(
+                            True, "Can't move symbols off the page.")
+                    elif event.key == pygame.K_RIGHT and ((
+                        symbol_highlight.pos[0] + symbol_highlight.width + 5)
+                        <= 1260):
+                        symbols.move_symbol(symbol, "right")
+                        symbol_highlight.update_least_greatest()
+                    elif event.key == pygame.K_RIGHT and ((
+                        symbol_highlight.pos[0] + symbol_highlight.width + 5)
+                        > 1260):
+                        outofbounds_error = outofbounds_error = ErrorMessage(
+                            True, "Can't move symbols off the page.")
+                    elif event.key == pygame.K_LEFT and ((
+                        symbol_highlight.pos[0] - 5) >= 20):
+                        symbols.move_symbol(symbol, "left")
+                        symbol_highlight.update_least_greatest()
+                    elif event.key == pygame.K_LEFT and ((
+                        symbol_highlight.pos[0] -5) < 20):
+                        outofbounds_error = outofbounds_error = ErrorMessage(
+                            True, "Can't move symbols off the page.")
+                    elif event.key == pygame.K_COMMA:
+                        time_now = pygame.time.get_ticks()
+                        if (key_time + cooldown < time_now) and (len(
+                            symbols.selected_symbols) > 1):
+                            rotate_error = ErrorMessage(
+                                True, "Can only rotate one symbol at a time.")
+                        elif (key_time + cooldown < time_now) and (len(
+                            symbols.selected_symbols) == 1):
+                            symbols.rotate_symbol(symbol, "counter clockwise")
+                            key_time = time_now
+                    elif event.key == pygame.K_PERIOD:
+                        time_now = pygame.time.get_ticks()
+                        if (key_time + cooldown < time_now) and (len(
+                            symbols.selected_symbols) > 1):
+                            rotate_error = ErrorMessage(
+                                True, "Can only rotate one symbol at a time.")
+                        elif (key_time + cooldown < time_now) and (len(
+                            symbols.selected_symbols) == 1):
+                            symbols.rotate_symbol(symbol, "clockwise")
+                            key_time = time_now
+                    elif event.key == pygame.K_BACKSPACE:
+                        time_now = pygame.time.get_ticks()
+                        if (key_time + cooldown < time_now):
+                            symbol.death = True
+                            symbols.selected_symbols.remove(symbol)
+                            symbols.symbols.remove(symbol)
+                            key_time = time_now
+
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                mouse_pos = pygame.mouse.get_pos()
+                x = mouse_pos[0]
+                y = mouse_pos[1]
+                if (x in range(10, 60)) and (y in range(10, 50)):
+                    symbols.birth_new_symbol("Ch")
+                elif (x in range(70, 120)) and (y in range(10, 50)):
+                    symbols.birth_new_symbol("Sc")
+                elif (x in range(130, 210)) and (y in range(10, 50)):
+                    symbols.birth_new_symbol("Sc Inc")
+                elif (x in range(220, 300)) and (y in range(10, 50)):
+                    symbols.birth_new_symbol("Sc Dec")
+                elif (x in range(310, 370)) and (y in range(10, 50)):
+                    symbols.birth_new_symbol("Hdc")
+                elif (x in range(380, 470)) and (y in range(10, 50)):
+                    symbols.birth_new_symbol("Hdc Inc")
+                elif (x in range(480, 570)) and (y in range(10, 50)):
+                    symbols.birth_new_symbol("Hdc Dec")
+                elif (x in range(580, 630)) and (y in range(10, 50)):
+                    symbols.birth_new_symbol("Dc")
+                elif (x in range(640, 720)) and (y in range(10, 50)):
+                    symbols.birth_new_symbol("Dc Inc")
+                elif (x in range(730, 810)) and (y in range(10, 50)):
+                    symbols.birth_new_symbol("Dc Dec")
+                elif (x in range(820, 870)) and (y in range(10, 50)):
+                    symbols.birth_new_symbol("Tc")
+                elif (x in range(880, 960)) and (y in range(10, 50)):
+                    symbols.birth_new_symbol("Tc Inc")
+                elif (x in range(970, 1050)) and (y in range(10, 50)):
+                    symbols.birth_new_symbol("Tc Dec")
+                elif (x in range(1060, 1120)) and (y in range(10, 50)):
+                    symbols.birth_new_symbol("Sl St")
+                elif (len(symbols.selected_symbols) > 0) and (
+                    x in range(1140, 1270)) and (y in range(10, 50)):
+                    export_error = ErrorMessage(True, 
+                                      "Unselect symbols to export pattern.")
+                elif (len(symbols.selected_symbols) == 0) and (
+                    x in range(1140, 1270)) and (y in range(10, 50)):
+                    filename = export_pattern(screen, page_size)
+                    if filename == "too many files":
+                        filename_error = ErrorMessage(
+                            True, "Too many files to export pattern.")
+                    else:
+                        export_confirmation = ExportConfirmation(
+                            True, filename)
+                elif (export_confirmation.active == True) and (
+                    x in range(432, 622)) and (y in range(450, 510)):
+                    export_confirmation = ExportConfirmation(
+                        False, filename="Pattern")
+                elif (export_confirmation.active == True) and (
+                    x in range(641, 849)) and (y in range(450, 510)):
+                    running = False
+                elif ((rotate_error.active == True) or (
+                    export_error.active == True) or (
+                        outofbounds_error.active == True) or (
+                            filename_error.active == True)) and (
+                                x in range(605, 675)) and (
+                                    y in range(430, 480)):
+                    rotate_error = ErrorMessage(
+                        False, "Can only rotate one symbol at a time.")
+                    export_error = ErrorMessage(
+                        False, "Unselect symbols to export pattern.")
+                    outofbounds_error = ErrorMessage(
+                        False, "Can't move symbols off the page.")
+                    filename_error = ErrorMessage(
+                        False, "Too many files to export pattern.")
+                for symbol in symbols.symbols:
+                    if (x in range(symbol.pos[0], (symbol.pos[0])+60)
+                        ) and (y in range(symbol.pos[1], (symbol.pos[1])+60)):
+                        if symbol not in symbols.selected_symbols:
+                            symbols.selected_symbols.append(symbol)
+                            symbol_highlight.update_least_greatest()
+                        else:
+                            symbols.selected_symbols.remove(symbol)
+                            symbol_highlight.update_least_greatest()
+
+
+        bg_grey = pygame.Color((200, 200, 200))          
+        screen.fill(bg_grey)
+        buttons.draw(screen)
+        page.draw(screen)
+        symbols.draw(screen)
+        symbol_highlight.draw(screen)
+        edit_instructions.draw(screen)
+        outofbounds_error.draw(screen)
+        rotate_error.draw(screen)
+        export_error.draw(screen)
+        filename_error.draw(screen)
+        export_confirmation.draw(screen)
+        pygame.display.flip()
+        dt = clock.tick(60)
+    pygame.quit()
+
+
+def export_pattern(surface, resolution):
+    order = 1
+    filename = f"pattern_{order:03}.png"
+    path = os.path.join("pattern_exports", filename)
+    while os.path.exists(path) == True:
+        order += 1
+        if order == 1000:
+            return "too many files"
+        else:
+            filename = f"pattern_{order:03}.png"
+            path = os.path.join("pattern_exports", filename)
+    cropped_surf = pygame.Surface(resolution)
+    cropped_surf.blit(surface, (0, 0), (23, 63, resolution[0]-3, 
+                                        resolution[1]-3))
+    pygame.image.save(cropped_surf, path)
+    return filename
+
+
 class ButtonBar():
 
     def __init__(self):
@@ -584,219 +797,6 @@ class ExportConfirmation():
             surface.blit(self.surface, self.pos)
         else:
             pass
-
-
-def export_pattern(surface, resolution):
-    order = 1
-    filename = f"pattern_{order:03}.png"
-    path = os.path.join("pattern_exports", filename)
-    while os.path.exists(path) == True:
-        order += 1
-        if order == 1000:
-            return "too many files"
-        else:
-            filename = f"pattern_{order:03}.png"
-            path = os.path.join("pattern_exports", filename)
-    cropped_surf = pygame.Surface(resolution)
-    cropped_surf.blit(surface, (0, 0), (23, 63, resolution[0]-3, 
-                                        resolution[1]-3))
-    pygame.image.save(cropped_surf, path)
-    return filename
-
-
-def main():
-    pygame.init()
-    pygame.display.set_caption("Crochet Pattern Maker")
-    clock = pygame.time.Clock()
-    dt = 0
-    resolution = (1280, 800)
-    page_size = (1240, 720)
-    screen = pygame.display.set_mode(resolution, flags=pygame.FULLSCREEN)
-    buttons = ButtonBar()
-    page = Page(page_size)
-    symbols = Symbols(page_size)
-    symbol_highlight = SymbolHighlight(symbols.selected_symbols)
-    edit_instructions = EditInstructions(symbols.selected_symbols)
-    export_confirmation = ExportConfirmation(False, filename="Pattern")
-    rotate_error = ErrorMessage(False, 
-                                      "Can only rotate one symbol at a time.")
-    export_error = ErrorMessage(False, 
-                                      "Unselect symbols to export pattern.")
-    outofbounds_error = ErrorMessage(False, 
-                                      "Can't move symbols off the page.")
-    filename_error = ErrorMessage(False, "Too many files to export pattern.")
-
-
-    running = True
-    cooldown = 250
-    key_time = 0
-    while running:
-        for event in pygame.event.get():
-            pygame.key.set_repeat(60)
-
-            if event.type == pygame.QUIT:
-                running = False
-    
-            elif event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_ESCAPE:
-                    running = False
-                for symbol in symbols.selected_symbols:
-                    if event.key == pygame.K_UP and ((
-                        symbol_highlight.pos[1] - 5) >= 60):
-                        symbols.move_symbol(symbol, "up")
-                        symbol_highlight.update_least_greatest()
-                    elif event.key == pygame.K_UP and ((
-                        symbol_highlight.pos[1] - 5) < 60):
-                        outofbounds_error = outofbounds_error = ErrorMessage(
-                            True, "Can't move symbols off the page.")
-                    elif event.key == pygame.K_DOWN and ((
-                        symbol_highlight.pos[1] + symbol_highlight.height + 5)
-                        <= 750):
-                        symbols.move_symbol(symbol, "down")
-                        symbol_highlight.update_least_greatest()
-                    elif event.key == pygame.K_DOWN and ((
-                        symbol_highlight.pos[1] + symbol_highlight.height + 5)
-                        > 750):
-                        outofbounds_error = outofbounds_error = ErrorMessage(
-                            True, "Can't move symbols off the page.")
-                    elif event.key == pygame.K_RIGHT and ((
-                        symbol_highlight.pos[0] + symbol_highlight.width + 5)
-                        <= 1260):
-                        symbols.move_symbol(symbol, "right")
-                        symbol_highlight.update_least_greatest()
-                    elif event.key == pygame.K_RIGHT and ((
-                        symbol_highlight.pos[0] + symbol_highlight.width + 5)
-                        > 1260):
-                        outofbounds_error = outofbounds_error = ErrorMessage(
-                            True, "Can't move symbols off the page.")
-                    elif event.key == pygame.K_LEFT and ((
-                        symbol_highlight.pos[0] - 5) >= 20):
-                        symbols.move_symbol(symbol, "left")
-                        symbol_highlight.update_least_greatest()
-                    elif event.key == pygame.K_LEFT and ((
-                        symbol_highlight.pos[0] -5) < 20):
-                        outofbounds_error = outofbounds_error = ErrorMessage(
-                            True, "Can't move symbols off the page.")
-                    elif event.key == pygame.K_COMMA:
-                        time_now = pygame.time.get_ticks()
-                        if (key_time + cooldown < time_now) and (len(
-                            symbols.selected_symbols) > 1):
-                            rotate_error = ErrorMessage(
-                                True, "Can only rotate one symbol at a time.")
-                        elif (key_time + cooldown < time_now) and (len(
-                            symbols.selected_symbols) == 1):
-                            symbols.rotate_symbol(symbol, "counter clockwise")
-                            key_time = time_now
-                    elif event.key == pygame.K_PERIOD:
-                        time_now = pygame.time.get_ticks()
-                        if (key_time + cooldown < time_now) and (len(
-                            symbols.selected_symbols) > 1):
-                            rotate_error = ErrorMessage(
-                                True, "Can only rotate one symbol at a time.")
-                        elif (key_time + cooldown < time_now) and (len(
-                            symbols.selected_symbols) == 1):
-                            symbols.rotate_symbol(symbol, "clockwise")
-                            key_time = time_now
-                    elif event.key == pygame.K_BACKSPACE:
-                        time_now = pygame.time.get_ticks()
-                        if (key_time + cooldown < time_now):
-                            symbol.death = True
-                            symbols.selected_symbols.remove(symbol)
-                            symbols.symbols.remove(symbol)
-                            key_time = time_now
-
-            elif event.type == pygame.MOUSEBUTTONDOWN:
-                mouse_pos = pygame.mouse.get_pos()
-                x = mouse_pos[0]
-                y = mouse_pos[1]
-                if (x in range(10, 60)) and (y in range(10, 50)):
-                    symbols.birth_new_symbol("Ch")
-                elif (x in range(70, 120)) and (y in range(10, 50)):
-                    symbols.birth_new_symbol("Sc")
-                elif (x in range(130, 210)) and (y in range(10, 50)):
-                    symbols.birth_new_symbol("Sc Inc")
-                elif (x in range(220, 300)) and (y in range(10, 50)):
-                    symbols.birth_new_symbol("Sc Dec")
-                elif (x in range(310, 370)) and (y in range(10, 50)):
-                    symbols.birth_new_symbol("Hdc")
-                elif (x in range(380, 470)) and (y in range(10, 50)):
-                    symbols.birth_new_symbol("Hdc Inc")
-                elif (x in range(480, 570)) and (y in range(10, 50)):
-                    symbols.birth_new_symbol("Hdc Dec")
-                elif (x in range(580, 630)) and (y in range(10, 50)):
-                    symbols.birth_new_symbol("Dc")
-                elif (x in range(640, 720)) and (y in range(10, 50)):
-                    symbols.birth_new_symbol("Dc Inc")
-                elif (x in range(730, 810)) and (y in range(10, 50)):
-                    symbols.birth_new_symbol("Dc Dec")
-                elif (x in range(820, 870)) and (y in range(10, 50)):
-                    symbols.birth_new_symbol("Tc")
-                elif (x in range(880, 960)) and (y in range(10, 50)):
-                    symbols.birth_new_symbol("Tc Inc")
-                elif (x in range(970, 1050)) and (y in range(10, 50)):
-                    symbols.birth_new_symbol("Tc Dec")
-                elif (x in range(1060, 1120)) and (y in range(10, 50)):
-                    symbols.birth_new_symbol("Sl St")
-                elif (len(symbols.selected_symbols) > 0) and (
-                    x in range(1140, 1270)) and (y in range(10, 50)):
-                    export_error = ErrorMessage(True, 
-                                      "Unselect symbols to export pattern.")
-                elif (len(symbols.selected_symbols) == 0) and (
-                    x in range(1140, 1270)) and (y in range(10, 50)):
-                    filename = export_pattern(screen, page_size)
-                    if filename == "too many files":
-                        filename_error = ErrorMessage(
-                            True, "Too many files to export pattern.")
-                    else:
-                        export_confirmation = ExportConfirmation(
-                            True, filename)
-                elif (export_confirmation.active == True) and (
-                    x in range(432, 622)) and (y in range(450, 510)):
-                    export_confirmation = ExportConfirmation(
-                        False, filename="Pattern")
-                elif (export_confirmation.active == True) and (
-                    x in range(641, 849)) and (y in range(450, 510)):
-                    running = False
-                elif ((rotate_error.active == True) or (
-                    export_error.active == True) or (
-                        outofbounds_error.active == True) or (
-                            filename_error.active == True)) and (
-                                x in range(605, 675)) and (
-                                    y in range(430, 480)):
-                    rotate_error = ErrorMessage(
-                        False, "Can only rotate one symbol at a time.")
-                    export_error = ErrorMessage(
-                        False, "Unselect symbols to export pattern.")
-                    outofbounds_error = ErrorMessage(
-                        False, "Can't move symbols off the page.")
-                    filename_error = ErrorMessage(
-                        False, "Too many files to export pattern.")
-                for symbol in symbols.symbols:
-                    if (x in range(symbol.pos[0], (symbol.pos[0])+60)
-                        ) and (y in range(symbol.pos[1], (symbol.pos[1])+60)):
-                        if symbol not in symbols.selected_symbols:
-                            symbols.selected_symbols.append(symbol)
-                            symbol_highlight.update_least_greatest()
-                        else:
-                            symbols.selected_symbols.remove(symbol)
-                            symbol_highlight.update_least_greatest()
-
-        
-        bg_grey = pygame.Color((200, 200, 200))          
-        screen.fill(bg_grey)
-        buttons.draw(screen)
-        page.draw(screen)
-        symbols.draw(screen)
-        symbol_highlight.draw(screen)
-        edit_instructions.draw(screen)
-        export_confirmation.draw(screen)
-        rotate_error.draw(screen)
-        export_error.draw(screen)
-        outofbounds_error.draw(screen)
-        filename_error.draw(screen)
-        pygame.display.flip()
-        dt = clock.tick(60)
-    pygame.quit()
 
 
 if __name__ == "__main__":
