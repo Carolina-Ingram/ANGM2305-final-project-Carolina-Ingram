@@ -178,6 +178,13 @@ def main():
                         else:
                             symbols.selected_symbols.remove(symbol)
                             symbol_highlight.update_least_greatest()
+                    elif ((len(symbols.selected_symbols) > 0) and 
+                          (x not in range(symbol.pos[0], (symbol.pos[0])+60)) 
+                          and (y not in range(symbol.pos[1], 
+                                              (symbol.pos[1])+60))):
+                        if symbol in symbols.selected_symbols:
+                            symbols.selected_symbols.remove(symbol)
+                            symbol_highlight.update_least_greatest()
 
 
         bg_grey = pygame.Color((200, 200, 200))          
