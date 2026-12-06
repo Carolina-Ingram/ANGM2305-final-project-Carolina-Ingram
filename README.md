@@ -1,7 +1,7 @@
 # Crochet Pattern Maker
 
 ## Demo
-Demo Video: <URL>
+Demo Video: <https://youtu.be/X5JVHgUKS3U>
 
 ## GitHub Repository
 GitHub Repo: <https://github.com/Carolina-Ingram/ANGM2305-final-project-Carolina-Ingram.git>
